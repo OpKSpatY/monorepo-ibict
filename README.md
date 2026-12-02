@@ -36,7 +36,7 @@ Cada projeto tem o próprio README com os detalhes de execução, testes e organ
 monorepo-ibict/
 ├── catalogo-api/        # backend (NestJS); veja catalogo-api/README.md
 ├── catalogo-web/        # frontend (em construção)
-├── docker/             # scripts de inicialização do PostgreSQL
+├── docker/              # scripts de inicialização do PostgreSQL
 ├── docker-compose.yml   # serviços (hoje: banco de dados)
 ├── .env.example         # variáveis do Compose, com valores fictícios
 ├── .github/             # templates de issue (GMUD) e logo (assets/)
