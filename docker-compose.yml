@@ -1,0 +1,27 @@
+name: catalogo
+
+services:
+  db:
+    image: postgres:18.7-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?defina POSTGRES_USER no .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+      POSTGRES_DB: postgres
+      DEV_DB_USER: ${DEV_DB_USER:?defina DEV_DB_USER no .env}
+      DEV_DB_PASSWORD: ${DEV_DB_PASSWORD:?defina DEV_DB_PASSWORD no .env}
+      PROD_DB_USER: ${PROD_DB_USER:?defina PROD_DB_USER no .env}
+      PROD_DB_PASSWORD: ${PROD_DB_PASSWORD:?defina PROD_DB_PASSWORD no .env}
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    volumes:
+      - catalogo_pgdata:/var/lib/postgresql
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  catalogo_pgdata:

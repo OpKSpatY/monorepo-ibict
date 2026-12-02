@@ -36,6 +36,9 @@ Cada projeto tem o próprio README com os detalhes de execução, testes e organ
 monorepo-ibict/
 ├── catalogo-api/        # backend (NestJS); veja catalogo-api/README.md
 ├── catalogo-web/        # frontend (em construção)
+├── docker/             # scripts de inicialização do PostgreSQL
+├── docker-compose.yml   # serviços (hoje: banco de dados)
+├── .env.example         # variáveis do Compose, com valores fictícios
 ├── .github/             # templates de issue (GMUD) e logo (assets/)
 ├── package.json         # npm workspaces
 └── README.md
@@ -56,7 +59,26 @@ npm test             # testes de todos os projetos
 
 Use `npm ci` para rodar o projeto: ele instala exatamente o que está no `package-lock.json`. Scripts de instalação de terceiros só rodam se estiverem liberados em `allowScripts` no `package.json`; o script de telemetria do `@scarf/scarf` (dependência do Swagger UI) está bloqueado.
 
-A execução completa com Docker (banco, API e página com um comando) será documentada aqui quando estiver disponível.
+### Banco de dados (Docker)
+
+Requisito: Docker com Docker Compose.
+
+```bash
+cp .env.example .env          # depois troque as senhas do .env
+docker compose up -d db       # sobe o PostgreSQL 18 e cria os bancos na primeira execução
+docker compose ps             # o serviço db deve aparecer como healthy
+```
+
+| Banco | Ambiente | Usuário (`.env`) |
+| --- | --- | --- |
+| `catalogo_desenvolvimento` | desenvolvimento (`develop`) | `DEV_DB_USER` |
+| `catalogo_producao` | produção (`main`) | `PROD_DB_USER` |
+
+- Cada usuário só conecta no próprio banco; o superusuário (`POSTGRES_USER`) serve apenas para a criação inicial.
+- A porta fica restrita a `127.0.0.1` (`DB_PORT`, padrão 5432).
+- Os bancos são criados só quando o volume está vazio. Para recriar do zero: `docker compose down -v` (apaga os dados).
+
+A execução completa (banco, API e página com um comando) será documentada aqui quando a API e a página tiverem imagem Docker.
 
 ## Como o projeto é organizado
 
@@ -69,5 +91,6 @@ A execução completa com Docker (banco, API e página com um comando) será doc
 
 | Alteração | Descrição | Data |
 | --- | --- | --- |
+| Execução com Docker | PostgreSQL 18 no Docker Compose, com os bancos de desenvolvimento e de produção isolados por usuário e a porta restrita à máquina local | 02/12/2026 |
 | API do catálogo | Base da `catalogo-api` em NestJS: prefixo `/api/v1`, validação global, erros no formato Problem Details (RFC 9457), documentação Swagger em `/docs` e testes unitários e e2e | 02/12/2026 |
 | Infraestrutura do monorepo | Monorepo com npm workspaces e README geral; ambientes de desenvolvimento (`develop`) e produção (`main`), com template de issue GMUD para registrar cada subida | 02/12/2026 |
