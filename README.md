@@ -1,6 +1,23 @@
-# monorepo-ibict
+<p align="center">
+  <img src=".github/assets/logo.svg" width="96" height="96" alt="Logo do Catálogo de Recursos: um livro aberto com uma folha">
+</p>
 
-Catálogo de recursos educacionais sobre sustentabilidade, voltado ao público juvenil, a famílias e a educadores. O repositório reúne a API que serve o catálogo e a página web acessível que a consome.
+<h1 align="center">Catálogo de Recursos</h1>
+
+<p align="center">
+  Recursos educacionais sobre sustentabilidade para jovens, famílias e educadores.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Node.js-22-1D6B40" alt="Node.js 22">
+  <img src="https://img.shields.io/badge/NestJS-API-1D6B40" alt="NestJS">
+  <img src="https://img.shields.io/badge/PostgreSQL-banco-1D6B40" alt="PostgreSQL">
+  <img src="https://img.shields.io/badge/WCAG_2.2-AA-1D6B40" alt="WCAG 2.2 nível AA">
+</p>
+
+## Sobre
+
+Catálogo de recursos educacionais sobre sustentabilidade, voltado ao público juvenil, a famílias e a educadores. Este monorepo (`monorepo-ibict`) reúne a API que serve o catálogo e a página web acessível que a consome.
 
 Projeto desenvolvido como atividade prática para a bolsa PCI-DD (Desenvolvimento web/API) do Instituto Brasileiro de Informação em Ciência e Tecnologia (Ibict).
 
@@ -19,7 +36,7 @@ Cada projeto tem o próprio README com os detalhes de execução, testes e organ
 monorepo-ibict/
 ├── catalogo-api/        # backend (em construção)
 ├── catalogo-web/        # frontend (em construção)
-├── .github/             # templates de issue (GMUD)
+├── .github/             # templates de issue (GMUD) e logo (assets/)
 ├── package.json         # npm workspaces
 └── README.md
 ```
