@@ -12,7 +12,6 @@ import { TIPO_MIDIA_PROBLEMA, tituloDoStatus, type Problema } from './problema.j
 
 const DETALHE_ERRO_INTERNO = 'Ocorreu um erro inesperado. Tente de novo em instantes.';
 
-/** Lê a mensagem de uma HttpException, que pode vir como texto ou como lista. */
 function mensagemDe(excecao: HttpException): string {
   const resposta = excecao.getResponse();
   if (typeof resposta === 'string') return traduzir(resposta);
@@ -22,13 +21,12 @@ function mensagemDe(excecao: HttpException): string {
   return traduzir(excecao.message);
 }
 
-/** O Nest responde rota inexistente com "Cannot GET /caminho"; a API fala português. */
+// O Nest responde rota inexistente com "Cannot GET /caminho"; a API responde em português.
 function traduzir(mensagem: string): string {
   const rota = /^Cannot (\w+) (.+)$/.exec(mensagem);
   return rota ? `A rota ${rota[1]} ${rota[2]} não existe.` : mensagem;
 }
 
-/** Monta o Problem Details de qualquer exceção. Erros não previstos viram 500 sem expor detalhes internos. */
 export function montarProblema(excecao: unknown, caminho: string): Problema {
   if (!(excecao instanceof HttpException)) {
     return {
@@ -51,7 +49,6 @@ export function montarProblema(excecao: unknown, caminho: string): Problema {
   return problema;
 }
 
-/** Filtro global: toda resposta de erro da API sai como application/problem+json (RFC 9457). */
 @Catch()
 export class FiltroProblemas implements ExceptionFilter {
   private readonly logger = new Logger(FiltroProblemas.name);

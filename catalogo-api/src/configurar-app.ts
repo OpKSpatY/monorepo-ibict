@@ -7,10 +7,7 @@ import { criarPipeValidacao } from './comum/validacao/pipe-validacao.js';
 export const PREFIXO_API = 'api/v1';
 export const CAMINHO_DOCS = 'docs';
 
-/**
- * Configuração comum da aplicação, usada pelo main.ts e pelos testes e2e,
- * para que os testes rodem com o mesmo prefixo, validação, filtro de erros e Swagger.
- */
+// Compartilhada com os testes e2e, para que rodem com o mesmo prefixo, validação, filtro e Swagger da aplicação real.
 export function configurarApp(app: INestApplication): INestApplication {
   app.setGlobalPrefix(PREFIXO_API);
   app.useGlobalPipes(criarPipeValidacao());
