@@ -26,7 +26,7 @@ Projeto desenvolvido como atividade prática para a bolsa PCI-DD (Desenvolviment
 | Projeto | O que é | Stack |
 | --- | --- | --- |
 | `catalogo-api` | API REST do catálogo: listagem com filtros e paginação, detalhe e busca por palavra-chave | Node.js 22, TypeScript, NestJS, Prisma, PostgreSQL, Jest |
-| `catalogo-web` | Página web que consome a API, seguindo a WCAG 2.2 nível AA | A definir (proposta: React, Vite e TypeScript) |
+| `catalogo-web` | Página web que consome a API, seguindo a WCAG 2.2 nível AA | Angular, TypeScript, Tailwind CSS, Angular CDK (acessibilidade) |
 
 Cada projeto tem o próprio README com os detalhes de execução, testes e organização interna.
 
