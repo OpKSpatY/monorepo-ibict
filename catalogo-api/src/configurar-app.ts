@@ -8,6 +8,7 @@ export const PREFIXO_API = 'api/v1';
 export const CAMINHO_DOCS = 'docs';
 
 export function configurarApp(app: INestApplication): INestApplication {
+  app.useSecurityHeaders();
   app.setGlobalPrefix(PREFIXO_API);
   app.useGlobalPipes(criarPipeValidacao());
   app.useGlobalFilters(new FiltroProblemas(app.get(HttpAdapterHost)));

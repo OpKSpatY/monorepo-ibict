@@ -35,6 +35,18 @@ describe('Base da API (e2e)', () => {
     });
   });
 
+  it('envia cabeçalhos de segurança e não revela o servidor', async () => {
+    const resposta = await request(app.getHttpServer()).get('/api/v1/saude').expect(200);
+
+    expect(resposta.headers['x-powered-by']).toBeUndefined();
+    expect(resposta.headers['x-content-type-options']).toBe('nosniff');
+    expect(resposta.headers['content-security-policy']).toBeDefined();
+  });
+
+  it('mantém a Swagger UI acessível com os cabeçalhos de segurança', async () => {
+    await request(app.getHttpServer()).get('/docs').expect(200);
+  });
+
   it('publica a documentação OpenAPI em /docs/json', async () => {
     const resposta = await request(app.getHttpServer()).get('/docs/json').expect(200);
 
