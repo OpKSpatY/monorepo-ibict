@@ -45,7 +45,7 @@ O monorepo usa npm workspaces: toda pasta `catalogo-*` com `package.json` é um 
 
 ## Como executar
 
-Requisitos: Node.js 22 (veja `.nvmrc`) e npm 10.
+Requisitos: Node.js 22 (veja `.nvmrc`) e npm 11 (versão fixada em `packageManager` no `package.json`). Para atualizar o npm: `npm install -g npm@11.21.3`.
 
 ```bash
 npm ci               # instala exatamente as versões do package-lock.json, em todos os workspaces
@@ -54,7 +54,7 @@ npm run lint         # lint de todos os projetos
 npm test             # testes de todos os projetos
 ```
 
-Use `npm ci`, e não `npm install`, para rodar o projeto: ele instala a partir do `package-lock.json` sem recalcular dependências. O `npm install` do npm 10.9 tem um defeito ao recalcular as dependências deste projeto, que o npm 11 não tem; para **adicionar** uma dependência, use `npx npm@11 install -w <workspace> <pacote>`.
+Use `npm ci` para rodar o projeto: ele instala exatamente o que está no `package-lock.json`. Scripts de instalação de terceiros só rodam se estiverem liberados em `allowScripts` no `package.json`; o script de telemetria do `@scarf/scarf` (dependência do Swagger UI) está bloqueado.
 
 A execução completa com Docker (banco, API e página com um comando) será documentada aqui quando estiver disponível.
 

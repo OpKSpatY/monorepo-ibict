@@ -7,11 +7,16 @@
     "catalogo-*"
   ],
   "engines": {
-    "node": ">=22"
+    "node": ">=22",
+    "npm": ">=11"
   },
   "scripts": {
     "build": "npm run build --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
     "test": "npm run test --workspaces --if-present"
+  },
+  "packageManager": "npm@11.21.3",
+  "allowScripts": {
+    "@scarf/scarf": false
   }
 }
