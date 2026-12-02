@@ -7,7 +7,6 @@ import { criarPipeValidacao } from './comum/validacao/pipe-validacao.js';
 export const PREFIXO_API = 'api/v1';
 export const CAMINHO_DOCS = 'docs';
 
-// Compartilhada com os testes e2e, para que rodem com o mesmo prefixo, validação, filtro e Swagger da aplicação real.
 export function configurarApp(app: INestApplication): INestApplication {
   app.setGlobalPrefix(PREFIXO_API);
   app.useGlobalPipes(criarPipeValidacao());
@@ -21,7 +20,6 @@ export function configurarApp(app: INestApplication): INestApplication {
     )
     .setVersion('0.1.0')
     .build();
-  // A documentação faz parte da entrega e a API é só de leitura, por isso fica disponível em todos os ambientes.
   SwaggerModule.setup(CAMINHO_DOCS, app, () => SwaggerModule.createDocument(app, config), {
     jsonDocumentUrl: `${CAMINHO_DOCS}/json`,
   });

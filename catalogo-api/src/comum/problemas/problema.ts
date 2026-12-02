@@ -1,11 +1,9 @@
-// Problem Details for HTTP APIs: https://www.rfc-editor.org/rfc/rfc9457.html
 export interface ErroDeCampo {
   campo: string;
   mensagens: string[];
 }
 
 export interface Problema {
-  // "about:blank" quando o status HTTP já descreve o problema (RFC 9457, seção 3.1.1).
   type: string;
   title: string;
   status: number;

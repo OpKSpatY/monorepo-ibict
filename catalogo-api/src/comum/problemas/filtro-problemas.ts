@@ -21,7 +21,6 @@ function mensagemDe(excecao: HttpException): string {
   return traduzir(excecao.message);
 }
 
-// O Nest responde rota inexistente com "Cannot GET /caminho"; a API responde em português.
 function traduzir(mensagem: string): string {
   const rota = /^Cannot (\w+) (.+)$/.exec(mensagem);
   return rota ? `A rota ${rota[1]} ${rota[2]} não existe.` : mensagem;
