@@ -34,7 +34,7 @@ Cada projeto tem o próprio README com os detalhes de execução, testes e organ
 
 ```
 monorepo-ibict/
-├── catalogo-api/        # backend (em construção)
+├── catalogo-api/        # backend (NestJS); veja catalogo-api/README.md
 ├── catalogo-web/        # frontend (em construção)
 ├── .github/             # templates de issue (GMUD) e logo (assets/)
 ├── package.json         # npm workspaces
@@ -45,14 +45,16 @@ O monorepo usa npm workspaces: toda pasta `catalogo-*` com `package.json` é um 
 
 ## Como executar
 
-Requisitos: Node.js 22 (veja `.nvmrc`) e npm 10.
+Requisitos: Node.js 22 (veja `.nvmrc`) e npm 11 (versão fixada em `packageManager` no `package.json`). Para atualizar o npm: `npm install -g npm@11.21.3`.
 
 ```bash
-npm install          # instala as dependências de todos os workspaces
+npm ci               # instala exatamente as versões do package-lock.json, em todos os workspaces
 npm run build        # build de todos os projetos
 npm run lint         # lint de todos os projetos
 npm test             # testes de todos os projetos
 ```
+
+Use `npm ci` para rodar o projeto: ele instala exatamente o que está no `package-lock.json`. Scripts de instalação de terceiros só rodam se estiverem liberados em `allowScripts` no `package.json`; o script de telemetria do `@scarf/scarf` (dependência do Swagger UI) está bloqueado.
 
 A execução completa com Docker (banco, API e página com um comando) será documentada aqui quando estiver disponível.
 
@@ -67,4 +69,5 @@ A execução completa com Docker (banco, API e página com um comando) será doc
 
 | Alteração | Descrição | Data |
 | --- | --- | --- |
+| API do catálogo | Base da `catalogo-api` em NestJS: prefixo `/api/v1`, validação global, erros no formato Problem Details (RFC 9457), documentação Swagger em `/docs` e testes unitários e e2e | 02/12/2026 |
 | Infraestrutura do monorepo | Monorepo com npm workspaces e README geral; ambientes de desenvolvimento (`develop`) e produção (`main`), com template de issue GMUD para registrar cada subida | 02/12/2026 |
