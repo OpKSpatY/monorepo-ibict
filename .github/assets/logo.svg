@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-labelledby="logo-titulo">
+  <title id="logo-titulo">Catálogo de Recursos</title>
+  <rect width="48" height="48" rx="12" fill="#1D6B40"/>
+  <path d="M7 38c6-3 12-3 17 0c5-3 11-3 17 0V21c-6-3-12-3-17 0c-5-3-11-3-17 0Z" fill="#FFFFFF"/>
+  <path d="M24 22v15" stroke="#1D6B40" stroke-width="2" stroke-linecap="round"/>
+  <path d="M24 21c-1-8 5-13 13-13c0 8-5 13-13 13Z" fill="#BFE6CC"/>
+  <path d="M25 20l8-8" stroke="#1D6B40" stroke-width="1.6" stroke-linecap="round"/>
+</svg>
