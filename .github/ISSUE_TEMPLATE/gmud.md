@@ -16,11 +16,11 @@ assignees: OpKSpatY
 
 ## 🔀 PRs
 
-### 🧪 Desenvolvimento
+### Desenvolvimento
 
 - 
 
-### 🏭 Produção
+### Produção
 
 - 
 
