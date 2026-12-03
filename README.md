@@ -12,6 +12,7 @@
   <img src="https://img.shields.io/badge/Node.js-22-1D6B40" alt="Node.js 22">
   <img src="https://img.shields.io/badge/NestJS-API-1D6B40" alt="NestJS">
   <img src="https://img.shields.io/badge/PostgreSQL-banco-1D6B40" alt="PostgreSQL">
+  <img src="https://img.shields.io/badge/Angular-p%C3%A1gina-1D6B40" alt="Angular">
   <img src="https://img.shields.io/badge/WCAG_2.2-AA-1D6B40" alt="WCAG 2.2 nível AA">
   <a href="https://github.com/OpKSpatY/monorepo-ibict/actions/workflows/ci.yml"><img src="https://github.com/OpKSpatY/monorepo-ibict/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI: lint, build e testes"></a>
   <a href="https://github.com/OpKSpatY/monorepo-ibict/actions/workflows/acessibilidade.yml"><img src="https://github.com/OpKSpatY/monorepo-ibict/actions/workflows/acessibilidade.yml/badge.svg?branch=main" alt="Testes de acessibilidade"></a>
@@ -41,7 +42,7 @@ monorepo-ibict/
 ├── docker/              # scripts de inicialização do PostgreSQL
 ├── docker-compose.yml   # serviços: banco, migração, API e página
 ├── .env.example         # variáveis do Compose, com valores fictícios
-├── .github/             # templates de issue (GMUD) e logo (assets/)
+├── .github/             # workflows de CI e de acessibilidade, template de issue (GMUD) e logo
 ├── package.json         # npm workspaces
 └── README.md
 ```
@@ -69,7 +70,7 @@ Só precisa do Docker. Na raiz do monorepo:
 ```bash
 cp .env.example .env    # troque as senhas (sem @ : / ? # nas senhas, porque elas entram na URL do banco)
 docker compose up -d    # sobe o banco, aplica migrations e seed no catalogo_producao e sobe a API e a página
-docker compose ps       # db, api e web como healthy; migracao como Exited (0)
+docker compose ps -a    # db, api e web como healthy; migracao como Exited (0)
 ```
 
 | Endereço | O que é |
@@ -101,16 +102,16 @@ docker run -d --name catalogo-api -p 127.0.0.1:3000:3000 \
 
 A API sobe mesmo com o banco fora do ar: `/api/v1/saude` responde, mas as rotas de recursos respondem 500 até o banco voltar.
 
-A imagem da API (`catalogo-api/Dockerfile`) tem três etapas: `construcao` instala tudo e compila; `migracao` reaproveita essa etapa para rodar o Prisma e o seed; `producao` leva só o código compilado e as dependências de produção, roda como usuário sem privilégio (`node`) e responde ao healthcheck em `/api/v1/saude`.
-
 ### Desenvolvimento (Node na máquina)
 
 ```bash
 npm ci               # instala exatamente as versões do package-lock.json, em todos os workspaces
 npm run build        # build de todos os projetos
 npm run lint         # lint de todos os projetos
-npm test             # testes de todos os projetos
+npm test             # testes unitários de todos os projetos
 ```
+
+Os testes e2e da API e os de acessibilidade da página têm scripts próprios, descritos no README de cada projeto.
 
 Use `npm ci` para rodar o projeto: ele instala exatamente o que está no `package-lock.json`. Scripts de instalação de terceiros só rodam se estiverem liberados em `allowScripts` no `package.json`; o script de telemetria do `@scarf/scarf` (dependência do Swagger UI) está bloqueado.
 
@@ -175,10 +176,17 @@ docker run -d --name catalogo-api --restart unless-stopped --network catalogo \
 - **Gestão:** o trabalho é acompanhado num GitHub Project, em épico, issues por área, agrupadores e tarefas.
 - **Commits:** [Conventional Commits](https://www.conventionalcommits.org/pt-br/v1.0.0/) em português, com o motivo, o efeito e como verificar.
 
+## Licença
+
+O código está sob a licença [MIT](LICENSE). Os recursos educacionais listados no catálogo pertencem aos seus autores e seguem a licença indicada em cada um.
+
 ## Histórico de mudanças
 
 | Alteração | Descrição | Data |
 | --- | --- | --- |
+| Licença | Código aberto sob a licença MIT, com a ressalva de que os recursos catalogados seguem a licença de cada autor | 03/12/2026 |
+| Auditoria de acessibilidade | Auditoria WCAG 2.2 AA da página no navegador (Lighthouse, axe, teclado, reflow e espaçamento de texto); o chip de formato passa a se distinguir do de tema pela forma, não só pela cor | 03/12/2026 |
+| Ajustes da página e do catálogo | Link de voltar maior, com seta de 24 px; link do vídeo "A viagem de Kemi" corrigido e seis vídeos novos no catálogo, que passa a ter 26 recursos | 03/12/2026 |
 | Integração contínua | Lint, build e testes da API (com PostgreSQL) e da página a cada push e pull request para `develop` e `main`, além dos testes de acessibilidade | 03/12/2026 |
 | Página do catálogo | Base da `catalogo-web` em Angular 22 com Tailwind CSS e Angular CDK: tokens do protótipo, casca acessível (pular para o conteúdo, cabeçalho, rodapé, áreas seguras), título por rota e client único da API pela mesma origem (proxy). Lista com busca, filtros e paginação pelo endereço, detalhe do recurso, página não encontrada e estados de carregando, vazio e erro, com foco e anúncios para leitor de tela | 03/12/2026 |
 | Banco de dados | Schema Prisma do catálogo conforme o MER (recursos, temas ligados aos ODS, formatos e licenças), com busca textual em português sem acento, regras de integridade no próprio banco e seed idempotente com 20 recursos reais | 02/12/2026 |

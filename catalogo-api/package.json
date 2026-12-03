@@ -1,7 +1,8 @@
 {
   "name": "catalogo-api",
-  "version": "0.3.2",
+  "version": "1.0.0",
   "description": "API REST do catálogo de recursos educacionais sobre sustentabilidade.",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "scripts": {
