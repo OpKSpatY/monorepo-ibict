@@ -9,6 +9,7 @@ API REST do Catálogo de Recursos: recursos educacionais sobre sustentabilidade,
 | Runtime | Node.js 22 |
 | Framework | NestJS 12 (ESM) |
 | Linguagem | TypeScript |
+| Banco de dados | PostgreSQL 18 com Prisma 7 (driver adapter `@prisma/adapter-pg`) |
 | Validação | `class-validator` e `class-transformer`, por um `ValidationPipe` global |
 | Documentação | OpenAPI com `@nestjs/swagger` |
 | Testes | Vitest (unitários e e2e) e Supertest |
@@ -16,10 +17,17 @@ API REST do Catálogo de Recursos: recursos educacionais sobre sustentabilidade,
 
 ## Como executar
 
+Antes, suba o banco pelo Docker (veja o README da raiz) e crie o `.env` da API:
+
+```bash
+cp catalogo-api/.env.example catalogo-api/.env   # use a senha de DEV_DB_PASSWORD do .env da raiz
+```
+
 Na raiz do monorepo:
 
 ```bash
-npm ci                              # instala as dependências de todos os workspaces
+npm ci                              # instala as dependências e gera o cliente do Prisma
+npm run db:deploy -w catalogo-api   # aplica as migrations no banco da DATABASE_URL
 npm run start:dev -w catalogo-api   # sobe a API com recarga automática
 ```
 
@@ -35,10 +43,30 @@ A porta pode ser trocada pela variável `PORT`.
 
 ```bash
 npm test -w catalogo-api            # testes unitários
-npm run test:e2e -w catalogo-api    # testes e2e (sobem a aplicação)
+npm run test:e2e -w catalogo-api    # testes e2e (sobem a aplicação; só rodam em catalogo_desenvolvimento)
 npm run lint -w catalogo-api
 npm run build -w catalogo-api
 ```
+
+## Banco de dados
+
+O schema fica em `prisma/schema.prisma` e as migrations em `prisma/migrations`, seguindo o MER do projeto. A conexão vem da variável `DATABASE_URL`.
+
+| Tabela | O que guarda |
+| --- | --- |
+| `recurso` | Recurso educacional: título, descrição, formato, licença, faixa etária (idade mínima e máxima), link e datas |
+| `tema` e `recurso_tema` | Temas do catálogo; um recurso pode ter vários temas |
+| `ods` e `tema_ods` | Os 17 Objetivos de Desenvolvimento Sustentável e a ligação de cada tema aos ODS |
+| `formato` | Vocabulário controlado de formatos (vídeo, jogo, texto...) |
+| `licenca` | Licenças, com código estável (ex.: `CC-BY-4.0`) e link |
+
+- **Busca textual:** a coluna `recurso.busca` é gerada pelo próprio banco a partir do título (peso maior) e da descrição, em português e sem acentos (configuração `portugues_sem_acento`, com a extensão `unaccent`). Um índice GIN atende a busca.
+- **Regras no banco:** idade mínima não negativa, idade máxima maior ou igual à mínima, link só com `http://` ou `https://`, e formato, licença ou tema em uso não podem ser apagados.
+
+| Comando | Uso |
+| --- | --- |
+| `npm run db:migrate -w catalogo-api` | Desenvolvimento: cria e aplica uma migration a partir do schema |
+| `npm run db:deploy -w catalogo-api` | Aplica as migrations pendentes, sem criar novas (o que a produção usa) |
 
 ## Rotas
 
@@ -73,10 +101,13 @@ src/
 ├── main.ts                  # sobe a aplicação
 ├── configurar-app.ts        # prefixo, validação, filtro de erros e Swagger (usado também pelos testes e2e)
 ├── app.module.ts            # módulo raiz
+├── banco/                   # PrismaService e módulo global de acesso ao banco
+├── generated/prisma/        # cliente gerado pelo Prisma (fora do Git)
 ├── comum/
 │   ├── problemas/           # formato Problem Details e filtro global de exceções
 │   └── validacao/           # pipe global de validação e erros por campo
 └── saude/                   # rota de saúde
+prisma/                      # schema e migrations
 test/                        # testes e2e
 ```
 
