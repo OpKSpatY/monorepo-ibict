@@ -1,0 +1,100 @@
+name: CI
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: catalogo-api (lint, build e testes)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18.7-alpine
+        env:
+          POSTGRES_USER: catalogo_dev
+          POSTGRES_PASSWORD: catalogo_dev_ci
+          POSTGRES_DB: catalogo_desenvolvimento
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U catalogo_dev -d catalogo_desenvolvimento"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://catalogo_dev:catalogo_dev_ci@localhost:5432/catalogo_desenvolvimento
+      CHECKPOINT_DISABLE: '1'
+    steps:
+      - name: Baixar o código (actions/checkout v7.0.1)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Instalar o Node do .nvmrc (actions/setup-node v7.2.0)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Instalar o npm 11.21.3
+        run: npm install --global npm@11.21.3
+
+      - name: Instalar as dependências e gerar o cliente do Prisma
+        run: npm ci -w catalogo-api
+
+      - name: Aplicar as migrations
+        run: npm run db:deploy -w catalogo-api
+
+      - name: Rodar o seed
+        run: npm run db:seed -w catalogo-api
+
+      - name: Lint
+        run: npm run lint -w catalogo-api
+
+      - name: Build
+        run: npm run build -w catalogo-api
+
+      - name: Testes unitários e e2e com cobertura
+        run: npm run test:cov -w catalogo-api
+
+  web:
+    name: catalogo-web (lint, build e testes)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Baixar o código (actions/checkout v7.0.1)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Instalar o Node do .nvmrc (actions/setup-node v7.2.0)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Instalar o npm 11.21.3
+        run: npm install --global npm@11.21.3
+
+      - name: Instalar as dependências
+        run: npm ci -w catalogo-web
+
+      - name: Lint
+        run: npm run lint -w catalogo-web
+
+      - name: Build
+        run: npm run build -w catalogo-web
+
+      - name: Testes unitários
+        run: npm test -w catalogo-web
