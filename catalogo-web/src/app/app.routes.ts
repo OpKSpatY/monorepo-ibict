@@ -4,7 +4,8 @@ export const routes: Routes = [
   {
     path: '',
     title: 'Encontre recursos',
-    loadComponent: () => import('./pages/home/pagina-inicial').then((m) => m.PaginaInicial),
+    loadComponent: () =>
+      import('./pages/resource-list/lista-de-recursos').then((m) => m.ListaDeRecursos),
   },
   {
     path: 'recursos/:slug',
