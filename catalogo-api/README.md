@@ -88,7 +88,7 @@ O schema fica em `prisma/schema.prisma` e as migrations em `prisma/migrations`, 
 
 Os dados ficam em `prisma/seed/dados.ts` e são gravados por `upsert` em chaves estáveis (slug, código, número do ODS): rodar o seed de novo atualiza os registros sem duplicar.
 
-- 20 recursos reais e em português (o público é juvenil e nacional), de PhET, Wikipédia, USGS, SEEG, MapBiomas, Idec, Embrapa, UNESCO, ONU Brasil e MEC, com link e licença conferidos na página de cada um.
+- 26 recursos reais e em português (o público é juvenil e nacional), de PhET, Wikipédia, USGS, SEEG, MapBiomas, Idec, Embrapa, UNESCO, ONU Brasil, MEC, UFSM, ANA, USP e UNICEF Brasil, com link e licença conferidos na página de cada um; 7 deles em vídeo.
 - 8 temas ligados aos ODS, 7 formatos (artigo, dados, infográfico, jogo, livro, simulação e vídeo) e 9 licenças.
 - Todo tema, formato e licença tem pelo menos um recurso, para que nenhum filtro fique vazio.
 
