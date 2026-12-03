@@ -1,7 +1,10 @@
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
+import { carregarEnv } from './carregar-env.js';
 import { CAMINHO_DOCS, configurarApp } from './configurar-app.js';
+
+carregarEnv();
 
 async function iniciar() {
   const app = configurarApp(await NestFactory.create(AppModule));

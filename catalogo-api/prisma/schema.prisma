@@ -1,0 +1,92 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Ods {
+  id     Int       @id @db.SmallInt
+  numero Int       @unique @db.SmallInt
+  nome   String    @db.VarChar(120)
+  temas  TemaOds[]
+
+  @@map("ods")
+}
+
+model Tema {
+  id        Int           @id @default(autoincrement())
+  slug      String        @unique @db.VarChar(60)
+  nome      String        @db.VarChar(80)
+  descricao String?
+  ods       TemaOds[]
+  recursos  RecursoTema[]
+
+  @@map("tema")
+}
+
+model TemaOds {
+  temaId Int  @map("tema_id")
+  odsId  Int  @map("ods_id") @db.SmallInt
+  tema   Tema @relation(fields: [temaId], references: [id], onDelete: Cascade)
+  ods    Ods  @relation(fields: [odsId], references: [id], onDelete: Restrict)
+
+  @@id([temaId, odsId])
+  @@index([odsId])
+  @@map("tema_ods")
+}
+
+model Formato {
+  id       Int       @id @default(autoincrement())
+  slug     String    @unique @db.VarChar(40)
+  nome     String    @db.VarChar(60)
+  recursos Recurso[]
+
+  @@map("formato")
+}
+
+model Licenca {
+  id       Int       @id @default(autoincrement())
+  codigo   String    @unique @db.VarChar(40)
+  nome     String    @db.VarChar(120)
+  url      String?   @db.VarChar(300)
+  recursos Recurso[]
+
+  @@map("licenca")
+}
+
+model Recurso {
+  id           Int                      @id @default(autoincrement())
+  slug         String                   @unique @db.VarChar(160)
+  titulo       String                   @db.VarChar(200)
+  descricao    String
+  formatoId    Int                      @map("formato_id")
+  licencaId    Int                      @map("licenca_id")
+  idadeMinima  Int                      @map("idade_minima") @db.SmallInt
+  idadeMaxima  Int?                     @map("idade_maxima") @db.SmallInt
+  link         String                   @db.VarChar(500)
+  busca        Unsupported("tsvector")? @default(dbgenerated("(setweight(to_tsvector('portugues_sem_acento'::regconfig, (titulo)::text), 'A'::\"char\") || setweight(to_tsvector('portugues_sem_acento'::regconfig, descricao), 'B'::\"char\"))"))
+  criadoEm     DateTime                 @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm DateTime                 @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+  formato      Formato                  @relation(fields: [formatoId], references: [id], onDelete: Restrict)
+  licenca      Licenca                  @relation(fields: [licencaId], references: [id], onDelete: Restrict)
+  temas        RecursoTema[]
+
+  @@index([formatoId])
+  @@index([licencaId])
+  @@index([busca], type: Gin)
+  @@map("recurso")
+}
+
+model RecursoTema {
+  recursoId Int     @map("recurso_id")
+  temaId    Int     @map("tema_id")
+  recurso   Recurso @relation(fields: [recursoId], references: [id], onDelete: Cascade)
+  tema      Tema    @relation(fields: [temaId], references: [id], onDelete: Restrict)
+
+  @@id([recursoId, temaId])
+  @@index([temaId])
+  @@map("recurso_tema")
+}
