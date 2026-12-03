@@ -35,7 +35,7 @@ Cada projeto tem o próprio README com os detalhes de execução, testes e organ
 ```
 monorepo-ibict/
 ├── catalogo-api/        # backend (NestJS); veja catalogo-api/README.md
-├── catalogo-web/        # frontend (em construção)
+├── catalogo-web/        # frontend (Angular); veja catalogo-web/README.md
 ├── docker/              # scripts de inicialização do PostgreSQL
 ├── docker-compose.yml   # serviços: banco, migração e API
 ├── .env.example         # variáveis do Compose, com valores fictícios
@@ -51,7 +51,7 @@ O monorepo usa npm workspaces: toda pasta `catalogo-*` com `package.json` é um 
 | Ferramenta | Versão | Instalação | Repositório oficial |
 | --- | --- | --- | --- |
 | Git | qualquer recente | [git-scm.com/downloads](https://git-scm.com/downloads) | [git/git](https://github.com/git/git) |
-| Node.js | 22 (veja `.nvmrc`) | [nodejs.org/en/download](https://nodejs.org/en/download) | [nodejs/node](https://github.com/nodejs/node) |
+| Node.js | 22.22.3 ou mais recente na linha 22, ou 24.15+ (exigência do Angular 22; o `.nvmrc` fixa a 22.23.5, a mesma da imagem Docker) | [nodejs.org/en/download](https://nodejs.org/en/download) | [nodejs/node](https://github.com/nodejs/node) |
 | npm | 11 (fixada em `packageManager`) | `npm install -g npm@11.21.3` | [npm/cli](https://github.com/npm/cli) |
 | Docker (Engine e CLI) | 28 ou superior | [docs.docker.com/get-started/get-docker](https://docs.docker.com/get-started/get-docker/) | [moby/moby](https://github.com/moby/moby) e [docker/cli](https://github.com/docker/cli) |
 | Docker Compose | v2 (opcional, veja abaixo) | [docs.docker.com/compose/install](https://docs.docker.com/compose/install/) | [docker/compose](https://github.com/docker/compose) |
@@ -177,6 +177,7 @@ A página web entra no Compose quando tiver a própria imagem.
 
 | Alteração | Descrição | Data |
 | --- | --- | --- |
+| Página do catálogo | Base da `catalogo-web` em Angular 22 com Tailwind CSS e Angular CDK: tokens do protótipo, casca acessível (pular para o conteúdo, cabeçalho, rodapé, áreas seguras), título por rota e client único da API pela mesma origem (proxy), com testes | 03/12/2026 |
 | Banco de dados | Schema Prisma do catálogo conforme o MER (recursos, temas ligados aos ODS, formatos e licenças), com busca textual em português sem acento, regras de integridade no próprio banco e seed idempotente com 20 recursos reais | 02/12/2026 |
 | Execução com Docker | PostgreSQL 18 pelo Docker Compose ou só pela Docker CLI, com os bancos de desenvolvimento e de produção isolados por usuário e a porta restrita à máquina local. Imagem da API em três etapas: `docker compose up -d` sobe o banco, aplica migrations e seed e sobe a API com o Swagger | 02/12/2026 |
 | API do catálogo | Base da `catalogo-api` em NestJS: prefixo `/api/v1`, validação global, erros no formato Problem Details (RFC 9457), documentação Swagger em `/docs` e testes unitários e e2e. Listagem `GET /api/v1/recursos` com filtros por tema e formato, paginação e títulos em ordem alfabética do português; detalhe `GET /api/v1/recursos/{slug}` com 404 padrão; busca por palavra-chave (`q`) em português, sem acento e por relevância | 02/12/2026 |
