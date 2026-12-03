@@ -1,0 +1,69 @@
+import {
+  Catch,
+  HttpException,
+  HttpStatus,
+  Logger,
+  type ArgumentsHost,
+  type ExceptionFilter,
+} from '@nestjs/common';
+import { HttpAdapterHost } from '@nestjs/core';
+import { ErroDeValidacao } from './erro-de-validacao.js';
+import { DETALHE_ERRO_INTERNO, TIPO_MIDIA_PROBLEMA, tituloDoStatus, type Problema } from './problema.js';
+
+function mensagemDe(excecao: HttpException): string {
+  const resposta = excecao.getResponse();
+  if (typeof resposta === 'string') return traduzir(resposta);
+  const mensagem = (resposta as { message?: unknown }).message;
+  if (Array.isArray(mensagem)) return mensagem.join('; ');
+  if (typeof mensagem === 'string') return traduzir(mensagem);
+  return traduzir(excecao.message);
+}
+
+function traduzir(mensagem: string): string {
+  const rota = /^Cannot (\w+) (.+)$/.exec(mensagem);
+  return rota ? `A rota ${rota[1]} ${rota[2]} não existe.` : mensagem;
+}
+
+export function montarProblema(excecao: unknown, caminho: string): Problema {
+  if (!(excecao instanceof HttpException)) {
+    return {
+      type: 'about:blank',
+      title: tituloDoStatus(HttpStatus.INTERNAL_SERVER_ERROR),
+      status: HttpStatus.INTERNAL_SERVER_ERROR,
+      detail: DETALHE_ERRO_INTERNO,
+      instance: caminho,
+    };
+  }
+  const status = excecao.getStatus();
+  const problema: Problema = {
+    type: 'about:blank',
+    title: tituloDoStatus(status),
+    status,
+    detail: status >= 500 ? DETALHE_ERRO_INTERNO : mensagemDe(excecao),
+    instance: caminho,
+  };
+  if (excecao instanceof ErroDeValidacao) problema.erros = excecao.erros;
+  return problema;
+}
+
+@Catch()
+export class FiltroProblemas implements ExceptionFilter {
+  private readonly logger = new Logger(FiltroProblemas.name);
+
+  constructor(private readonly httpAdapterHost: HttpAdapterHost) {}
+
+  catch(excecao: unknown, host: ArgumentsHost): void {
+    const { httpAdapter } = this.httpAdapterHost;
+    const ctx = host.switchToHttp();
+    const caminho = String(httpAdapter.getRequestUrl(ctx.getRequest()));
+    const problema = montarProblema(excecao, caminho);
+
+    if (problema.status >= 500) {
+      this.logger.error(excecao instanceof Error ? excecao.stack : String(excecao));
+    }
+
+    const resposta = ctx.getResponse();
+    httpAdapter.setHeader(resposta, 'Content-Type', TIPO_MIDIA_PROBLEMA);
+    httpAdapter.reply(resposta, problema, problema.status);
+  }
+}

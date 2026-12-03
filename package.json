@@ -1,17 +1,28 @@
 {
   "name": "monorepo-ibict",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Catálogo de recursos educacionais sobre sustentabilidade: API (catalogo-api) e página web acessível (catalogo-web).",
   "workspaces": [
     "catalogo-*"
   ],
   "engines": {
-    "node": ">=22"
+    "node": ">=22",
+    "npm": ">=11"
   },
   "scripts": {
     "build": "npm run build --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
     "test": "npm run test --workspaces --if-present"
+  },
+  "packageManager": "npm@11.21.3",
+  "allowScripts": {
+    "@scarf/scarf": false,
+    "prisma": true,
+    "@prisma/engines": true,
+    "esbuild": true
+  },
+  "overrides": {
+    "effect": "3.22.6"
   }
 }
