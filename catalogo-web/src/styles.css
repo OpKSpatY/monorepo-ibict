@@ -93,6 +93,22 @@
     margin-inline: auto;
   }
 
+  .botao-primario {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0.625rem 1.25rem;
+    border-radius: var(--radius-controle);
+    background-color: var(--color-primaria);
+    color: var(--color-sobre-escuro);
+    font-weight: 800;
+    text-align: center;
+    text-decoration-line: none;
+    cursor: pointer;
+  }
+
   .pular-conteudo {
     position: absolute;
     width: 1px;
