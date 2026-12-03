@@ -45,6 +45,10 @@ src/
 ├── environments/   endereço da API
 └── app/
     ├── core/       client da API, navegação e título das páginas
-    ├── shared/     formatação de textos
+    ├── shared/     aviso de erro e formatação de textos
     └── pages/      uma pasta por página
+e2e/                testes de acessibilidade (axe-core e teclado) e dados simulados da API
+docs/               roteiro manual com leitor de tela
+nginx/              configuração do servidor da imagem Docker
+Dockerfile          imagem de produção: build do Angular servido por nginx
 ```
