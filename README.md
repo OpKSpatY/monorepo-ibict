@@ -121,7 +121,7 @@ A execução completa (banco, API e página com um comando) será documentada aq
 
 | Alteração | Descrição | Data |
 | --- | --- | --- |
-| Banco de dados | Schema Prisma do catálogo conforme o MER (recursos, temas ligados aos ODS, formatos e licenças), com busca textual em português sem acento, regras de integridade no próprio banco e seed idempotente com 18 recursos reais | 02/12/2026 |
+| Banco de dados | Schema Prisma do catálogo conforme o MER (recursos, temas ligados aos ODS, formatos e licenças), com busca textual em português sem acento, regras de integridade no próprio banco e seed idempotente com 20 recursos reais | 02/12/2026 |
 | Execução com Docker | PostgreSQL 18 pelo Docker Compose ou só pela Docker CLI, com os bancos de desenvolvimento e de produção isolados por usuário e a porta restrita à máquina local | 02/12/2026 |
 | API do catálogo | Base da `catalogo-api` em NestJS: prefixo `/api/v1`, validação global, erros no formato Problem Details (RFC 9457), documentação Swagger em `/docs` e testes unitários e e2e | 02/12/2026 |
 | Infraestrutura do monorepo | Monorepo com npm workspaces e README geral; ambientes de desenvolvimento (`develop`) e produção (`main`), com template de issue GMUD para registrar cada subida | 02/12/2026 |

@@ -31,12 +31,13 @@ export interface DadosRecurso {
   idadeMinima: number;
   idadeMaxima: number | null;
   link: string;
+  idioma: string;
 }
 
 export const ODS: DadosOds[] = [
   { numero: 1, nome: 'Erradicação da pobreza' },
   { numero: 2, nome: 'Fome zero e agricultura sustentável' },
-  { numero: 3, nome: 'Saúde e bem-estar' },
+  { numero: 3, nome: 'Saúde e Bem-Estar' },
   { numero: 4, nome: 'Educação de qualidade' },
   { numero: 5, nome: 'Igualdade de gênero' },
   { numero: 6, nome: 'Água potável e saneamento' },
@@ -49,7 +50,7 @@ export const ODS: DadosOds[] = [
   { numero: 13, nome: 'Ação contra a mudança global do clima' },
   { numero: 14, nome: 'Vida na água' },
   { numero: 15, nome: 'Vida terrestre' },
-  { numero: 16, nome: 'Paz, justiça e instituições eficazes' },
+  { numero: 16, nome: 'Paz, Justiça e Instituições Eficazes' },
   { numero: 17, nome: 'Parcerias e meios de implementação' },
 ];
 
@@ -121,9 +122,19 @@ export const LICENCAS: DadosLicenca[] = [
     url: 'https://creativecommons.org/licenses/by/4.0/deed.pt-br',
   },
   {
+    codigo: 'CC-BY-NC-4.0',
+    nome: 'Creative Commons Atribuição-NãoComercial 4.0 Internacional',
+    url: 'https://creativecommons.org/licenses/by-nc/4.0/deed.pt-br',
+  },
+  {
     codigo: 'CC-BY-SA-4.0',
     nome: 'Creative Commons Atribuição-CompartilhaIgual 4.0 Internacional',
     url: 'https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br',
+  },
+  {
+    codigo: 'CC-BY-SA-3.0-IGO',
+    nome: 'Creative Commons Atribuição-CompartilhaIgual 3.0 IGO',
+    url: 'https://creativecommons.org/licenses/by-sa/3.0/igo/deed.pt',
   },
   {
     codigo: 'CC-BY-NC-3.0-BR',
@@ -159,11 +170,12 @@ export const RECURSOS: DadosRecurso[] = [
     descricao:
       'Simulação interativa do PhET (Universidade do Colorado) em que se muda a quantidade de gases de efeito estufa e se observa a temperatura do planeta, a luz do Sol e a radiação infravermelha.',
     formato: 'simulacao',
-    licenca: 'CC-BY-4.0',
+    licenca: 'CC-BY-NC-4.0',
     temas: ['clima', 'energia'],
     idadeMinima: 11,
     idadeMaxima: 17,
     link: 'https://phet.colorado.edu/pt_BR/simulations/greenhouse-effect',
+    idioma: 'pt-BR',
   },
   {
     slug: 'simulacao-formas-de-energia',
@@ -171,11 +183,12 @@ export const RECURSOS: DadosRecurso[] = [
     descricao:
       'Simulação do PhET para montar sistemas com fontes, conversores e usuários de energia e acompanhar como a energia se transforma e se conserva.',
     formato: 'simulacao',
-    licenca: 'CC-BY-4.0',
+    licenca: 'CC-BY-NC-4.0',
     temas: ['energia'],
     idadeMinima: 10,
     idadeMaxima: 17,
     link: 'https://phet.colorado.edu/pt_BR/simulations/energy-forms-and-changes',
+    idioma: 'pt-BR',
   },
   {
     slug: 'simulacao-selecao-natural',
@@ -183,11 +196,12 @@ export const RECURSOS: DadosRecurso[] = [
     descricao:
       'Simulação do PhET sobre como mutações e mudanças no ambiente alteram uma população de coelhos ao longo das gerações.',
     formato: 'simulacao',
-    licenca: 'CC-BY-4.0',
+    licenca: 'CC-BY-NC-4.0',
     temas: ['biodiversidade'],
     idadeMinima: 12,
     idadeMaxima: 17,
     link: 'https://phet.colorado.edu/pt_BR/simulations/natural-selection',
+    idioma: 'pt-BR',
   },
   {
     slug: 'artigo-objetivos-de-desenvolvimento-sustentavel',
@@ -200,6 +214,7 @@ export const RECURSOS: DadosRecurso[] = [
     idadeMinima: 12,
     idadeMaxima: null,
     link: 'https://pt.wikipedia.org/wiki/Objetivos_de_Desenvolvimento_Sustent%C3%A1vel',
+    idioma: 'pt',
   },
   {
     slug: 'artigo-reciclagem',
@@ -212,6 +227,7 @@ export const RECURSOS: DadosRecurso[] = [
     idadeMinima: 10,
     idadeMaxima: null,
     link: 'https://pt.wikipedia.org/wiki/Reciclagem',
+    idioma: 'pt',
   },
   {
     slug: 'artigo-pegada-ecologica',
@@ -224,6 +240,7 @@ export const RECURSOS: DadosRecurso[] = [
     idadeMinima: 12,
     idadeMaxima: null,
     link: 'https://pt.wikipedia.org/wiki/Pegada_ecol%C3%B3gica',
+    idioma: 'pt',
   },
   {
     slug: 'artigo-cidade-sustentavel',
@@ -236,6 +253,7 @@ export const RECURSOS: DadosRecurso[] = [
     idadeMinima: 13,
     idadeMaxima: null,
     link: 'https://pt.wikipedia.org/wiki/Cidade_sustent%C3%A1vel',
+    idioma: 'pt',
   },
   {
     slug: 'artigo-biodiversidade',
@@ -248,6 +266,7 @@ export const RECURSOS: DadosRecurso[] = [
     idadeMinima: 12,
     idadeMaxima: null,
     link: 'https://pt.wikipedia.org/wiki/Biodiversidade',
+    idioma: 'pt',
   },
   {
     slug: 'artigo-pegada-hidrica',
@@ -260,6 +279,7 @@ export const RECURSOS: DadosRecurso[] = [
     idadeMinima: 12,
     idadeMaxima: null,
     link: 'https://pt.wikipedia.org/wiki/Pegada_h%C3%ADdrica',
+    idioma: 'pt',
   },
   {
     slug: 'infografico-ciclo-da-agua',
@@ -272,30 +292,33 @@ export const RECURSOS: DadosRecurso[] = [
     idadeMinima: 8,
     idadeMaxima: 14,
     link: 'https://www.usgs.gov/water-science-school/science/o-ciclo-dagua-water-cycle-portuguese',
+    idioma: 'pt',
   },
   {
     slug: 'dados-emissoes-de-co2',
     titulo: 'CO₂ and Greenhouse Gas Emissions',
     descricao:
-      'Gráficos e dados abertos do Our World in Data, em inglês, sobre as emissões de gás carbônico e de outros gases de efeito estufa por país e ao longo do tempo.',
+      'Gráficos e dados abertos do Our World in Data sobre as emissões de gás carbônico e de outros gases de efeito estufa por país e ao longo do tempo.',
     formato: 'dados',
     licenca: 'CC-BY-4.0',
     temas: ['clima', 'energia'],
     idadeMinima: 14,
     idadeMaxima: null,
     link: 'https://ourworldindata.org/co2-and-greenhouse-gas-emissions',
+    idioma: 'en',
   },
   {
     slug: 'dados-agua-potavel-e-saneamento',
     titulo: 'Clean Water and Sanitation',
     descricao:
-      'Gráficos e dados abertos do Our World in Data, em inglês, sobre o acesso à água potável, ao saneamento e à higiene no mundo.',
+      'Gráficos e dados abertos do Our World in Data sobre o acesso à água potável, ao saneamento e à higiene no mundo.',
     formato: 'dados',
     licenca: 'CC-BY-4.0',
     temas: ['agua', 'cidades'],
     idadeMinima: 14,
     idadeMaxima: null,
     link: 'https://ourworldindata.org/clean-water-sanitation',
+    idioma: 'en',
   },
   {
     slug: 'livro-manual-consumo-sustentavel',
@@ -308,6 +331,7 @@ export const RECURSOS: DadosRecurso[] = [
     idadeMinima: 12,
     idadeMaxima: null,
     link: 'https://idec.org.br/publicacao/manual-de-educacao-para-o-consumo-sustentavel-2a-ed-2005',
+    idioma: 'pt-BR',
   },
   {
     slug: 'livro-piquenique-dia-mundial-do-solo',
@@ -320,6 +344,7 @@ export const RECURSOS: DadosRecurso[] = [
     idadeMinima: 6,
     idadeMaxima: 10,
     link: 'https://www.infoteca.cnptia.embrapa.br/infoteca/handle/doc/1160081',
+    idioma: 'pt-BR',
   },
   {
     slug: 'jogo-ema-qualidade-de-vida',
@@ -332,6 +357,7 @@ export const RECURSOS: DadosRecurso[] = [
     idadeMinima: 7,
     idadeMaxima: 12,
     link: 'https://www.infoteca.cnptia.embrapa.br/infoteca/handle/doc/113809',
+    idioma: 'pt-BR',
   },
   {
     slug: 'livro-escola-ambiental',
@@ -344,6 +370,7 @@ export const RECURSOS: DadosRecurso[] = [
     idadeMinima: 8,
     idadeMaxima: 14,
     link: 'https://www.infoteca.cnptia.embrapa.br/infoteca/handle/doc/883933',
+    idioma: 'pt-BR',
   },
   {
     slug: 'artigo-ods-nacoes-unidas-no-brasil',
@@ -356,6 +383,7 @@ export const RECURSOS: DadosRecurso[] = [
     idadeMinima: 10,
     idadeMaxima: null,
     link: 'https://brasil.un.org/pt-br/sdgs',
+    idioma: 'pt-BR',
   },
   {
     slug: 'video-viagem-de-kemi-lixo-urbano',
@@ -368,5 +396,32 @@ export const RECURSOS: DadosRecurso[] = [
     idadeMinima: 15,
     idadeMaxima: 17,
     link: 'https://educapes.capes.gov.br/handle/capes/459764',
+    idioma: 'pt-BR',
+  },
+  {
+    slug: 'livro-unesco-ods-11-cidades',
+    titulo: 'Educação para o desenvolvimento sustentável na escola: ODS 11, cidades e comunidades sustentáveis',
+    descricao:
+      'Caderno da UNESCO no Brasil (2020) da série de educação para o desenvolvimento sustentável na escola, dedicado às cidades e comunidades sustentáveis.',
+    formato: 'livro',
+    licenca: 'CC-BY-SA-3.0-IGO',
+    temas: ['cidades', 'agenda-2030'],
+    idadeMinima: 10,
+    idadeMaxima: null,
+    link: 'https://unesdoc.unesco.org/ark:/48223/pf0000375081',
+    idioma: 'pt-BR',
+  },
+  {
+    slug: 'livro-unesco-ods-12-consumo',
+    titulo: 'Educação para o desenvolvimento sustentável na escola: ODS 12, consumo e produção responsáveis',
+    descricao:
+      'Caderno da UNESCO no Brasil (2020) da mesma série, dedicado ao consumo e à produção responsáveis.',
+    formato: 'livro',
+    licenca: 'CC-BY-SA-3.0-IGO',
+    temas: ['consumo-e-residuos', 'agenda-2030'],
+    idadeMinima: 10,
+    idadeMaxima: null,
+    link: 'https://unesdoc.unesco.org/ark:/48223/pf0000375082',
+    idioma: 'pt-BR',
   },
 ];

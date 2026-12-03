@@ -76,6 +76,7 @@ async function semearRecursos(
       idadeMinima: recurso.idadeMinima,
       idadeMaxima: recurso.idadeMaxima,
       link: recurso.link,
+      idioma: recurso.idioma,
     };
     const ligacoes = { create: recurso.temas.map((tema) => ({ temaId: idDe(temas, tema, 'tema') })) };
     await tx.recurso.upsert({

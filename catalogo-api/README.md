@@ -55,14 +55,14 @@ O schema fica em `prisma/schema.prisma` e as migrations em `prisma/migrations`, 
 
 | Tabela | O que guarda |
 | --- | --- |
-| `recurso` | Recurso educacional: título, descrição, formato, licença, faixa etária (idade mínima e máxima), link e datas |
+| `recurso` | Recurso educacional: título, descrição, formato, licença, faixa etária (idade mínima e máxima), link, idioma (`pt-BR`, `pt`, `en`) e datas |
 | `tema` e `recurso_tema` | Temas do catálogo; um recurso pode ter vários temas |
 | `ods` e `tema_ods` | Os 17 Objetivos de Desenvolvimento Sustentável e a ligação de cada tema aos ODS |
 | `formato` | Vocabulário controlado de formatos (vídeo, jogo, texto...) |
 | `licenca` | Licenças, com código estável (ex.: `CC-BY-4.0`) e link |
 
 - **Busca textual:** a coluna `recurso.busca` é gerada pelo próprio banco a partir do título (peso maior) e da descrição, em português e sem acentos (configuração `portugues_sem_acento`, com a extensão `unaccent`). Um índice GIN atende a busca.
-- **Regras no banco:** idade mínima não negativa, idade máxima maior ou igual à mínima, link só com `http://` ou `https://`, e formato, licença ou tema em uso não podem ser apagados.
+- **Regras no banco:** idade mínima não negativa, idade máxima maior ou igual à mínima, link só com `http://` ou `https://`, idioma em código BCP 47, e formato, licença ou tema em uso não podem ser apagados.
 
 | Comando | Uso |
 | --- | --- |
@@ -74,8 +74,8 @@ O schema fica em `prisma/schema.prisma` e as migrations em `prisma/migrations`, 
 
 Os dados ficam em `prisma/seed/dados.ts` e são gravados por `upsert` em chaves estáveis (slug, código, número do ODS): rodar o seed de novo atualiza os registros sem duplicar.
 
-- 18 recursos reais, de PhET, Wikipédia, USGS, Our World in Data, Idec, Embrapa, ONU Brasil e MEC, com link e licença conferidos na página de cada um.
-- 8 temas ligados aos ODS, 7 formatos (artigo, dados, infográfico, jogo, livro, simulação e vídeo) e 7 licenças.
+- 20 recursos reais, de PhET, Wikipédia, USGS, Our World in Data, Idec, Embrapa, UNESCO, ONU Brasil e MEC, com link e licença conferidos na página de cada um.
+- 8 temas ligados aos ODS, 7 formatos (artigo, dados, infográfico, jogo, livro, simulação e vídeo) e 9 licenças.
 - Todo tema, formato e licença tem pelo menos um recurso, para que nenhum filtro fique vazio.
 
 ## Rotas

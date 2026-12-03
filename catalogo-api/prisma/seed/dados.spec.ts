@@ -59,6 +59,10 @@ describe('Dados do seed', () => {
     expect(LICENCAS.map((l) => l.codigo).filter((codigo) => !usados((r) => [r.licenca]).has(codigo))).toEqual([]);
   });
 
+  it('informa o idioma de cada recurso em código BCP 47', () => {
+    expect(RECURSOS.filter((r) => !/^[a-z]{2,3}(-[A-Z]{2})?$/.test(r.idioma)).map((r) => r.slug)).toEqual([]);
+  });
+
   it('usa links https e faixa etária válida', () => {
     for (const recurso of RECURSOS) {
       expect(recurso.link, recurso.slug).toMatch(/^https:\/\//);
