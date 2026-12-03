@@ -26,6 +26,7 @@ import { Recurso } from '../../core/api/modelos';
 import { FalhaDaApi } from '../../core/api/problema';
 import { RetornoALista } from '../../core/navigation/retorno-a-lista';
 import { NOME_DO_SITE } from '../../core/titles/titulo-da-pagina';
+import { AvisoDeErro } from '../../shared/feedback/aviso-de-erro';
 import { formatarFaixaEtaria } from '../../shared/formatting/faixa-etaria';
 import { PaginaNaoEncontrada } from '../not-found/pagina-nao-encontrada';
 
@@ -46,7 +47,7 @@ function classificarFalha(falha: FalhaDaApi): EstadoDoDetalhe {
 
 @Component({
   selector: 'app-detalhe-do-recurso',
-  imports: [RouterLink, PaginaNaoEncontrada],
+  imports: [RouterLink, PaginaNaoEncontrada, AvisoDeErro],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './detalhe-do-recurso.html',
 })

@@ -238,7 +238,7 @@ describe('ListaDeRecursos', () => {
     await renderizar();
 
     expect(anunciar).toHaveBeenCalledWith('Nenhum recurso encontrado no tema Água.', 'polite');
-    expect(textoDe(pagina)).toContain('Tente outras palavras');
+    expect(textoDe(pagina)).toContain('Tente outra palavra');
   });
 
   it('limpa os filtros, tira os parâmetros da URL e leva o foco à busca', async () => {
@@ -343,5 +343,193 @@ describe('ListaDeRecursos', () => {
     pagina = await renderizar();
     expect(textoDe(pagina.querySelector('h2#resultado'))).toBe('1 recurso encontrado');
     expect(document.activeElement).toBe(pagina.querySelector('h2#resultado'));
+  });
+  it('mostra o carregamento com aria-busy, texto visível e esqueletos ocultos do leitor', async () => {
+    harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/');
+    http.expectOne('/base/temas').flush({ data: temas });
+    http.expectOne('/base/formatos').flush({ data: formatos });
+    let pagina = await renderizar();
+
+    const secao = pagina.querySelector('section');
+    expect(secao?.getAttribute('aria-busy')).toBe('true');
+    expect(textoDe(pagina.querySelector('h2#resultado'))).toBe('Carregando recursos...');
+    const esqueletos = secao?.querySelector('div[aria-hidden="true"]');
+    expect(esqueletos?.children).toHaveLength(6);
+    expect(textoDe(esqueletos)).toBe('');
+    expect(anunciar).not.toHaveBeenCalled();
+
+    pedidoDeRecursos().flush(paginaDe([agua]));
+    pagina = await renderizar();
+    expect(pagina.querySelector('section')?.hasAttribute('aria-busy')).toBe(false);
+    expect(pagina.querySelector('section > div[aria-hidden="true"]')).toBeNull();
+  });
+
+  it('anuncia o carregamento ao filtrar, mas não quando o foco já vai para a contagem', async () => {
+    let pagina = await abrir('/', paginaDe([agua, sol], { total: 13, totalPages: 2 }));
+
+    digitar(pagina.querySelector<HTMLInputElement>('#busca')!, 'sol');
+    botao(pagina, 'Aplicar filtros')!.click();
+    await renderizar();
+    expect(anunciar).toHaveBeenCalledWith('Carregando recursos...', 'polite');
+    pedidoDeRecursos().flush(paginaDe([sol], { total: 13, totalPages: 2 }));
+    pagina = await renderizar();
+
+    anunciar.mockClear();
+    linkDaPaginacao(pagina, 'Próxima')!.click();
+    await renderizar();
+    expect(anunciar).not.toHaveBeenCalledWith('Carregando recursos...', 'polite');
+    pedidoDeRecursos().flush(paginaDe([agua], { page: 2, total: 13, totalPages: 2 }));
+    await renderizar();
+  });
+
+  it('explica a lista vazia, sugere o que fazer e limpa a busca e os filtros', async () => {
+    let pagina = await abrir('/', paginaDe([agua]));
+
+    digitar(pagina.querySelector<HTMLInputElement>('#busca')!, 'zzzzzz');
+    digitar(pagina.querySelector<HTMLSelectElement>('#formato')!, 'jogo');
+    botao(pagina, 'Aplicar filtros')!.click();
+    await renderizar();
+    pedidoDeRecursos().flush(paginaDe([]));
+    pagina = await renderizar();
+
+    expect(textoDe(pagina.querySelector('h2#resultado'))).toBe('Nenhum recurso encontrado');
+    expect(anunciar).toHaveBeenCalledWith(
+      'Nenhum recurso encontrado para “zzzzzz” no formato Jogo.',
+      'polite',
+    );
+    const secao = pagina.querySelector('section');
+    expect(textoDe(secao)).toContain('Não achamos recursos para “zzzzzz” no formato Jogo.');
+    expect(textoDe(secao)).toContain(
+      'Tente outra palavra, escolha outro tema ou limpe os filtros para ver todo o catálogo.',
+    );
+    expect(pagina.querySelector('nav')).toBeNull();
+
+    const limpar = Array.from(secao!.querySelectorAll('button')).find(
+      (item) => textoDe(item) === 'Limpar busca e filtros',
+    );
+    limpar!.click();
+    pagina = await renderizar();
+    expect(TestBed.inject(Router).url).toBe('/');
+    expect(document.activeElement).toBe(pagina.querySelector('#busca'));
+    pedidoDeRecursos().flush(paginaDe([agua]));
+    await renderizar();
+  });
+
+  it('chama o botão do estado vazio de Limpar filtros quando não há busca', async () => {
+    const pagina = await abrir('/?tema=agua', paginaDe([]));
+
+    const secao = pagina.querySelector('section');
+    expect(textoDe(secao)).toContain('Não achamos recursos no tema Água.');
+    expect(Array.from(secao!.querySelectorAll('button')).map((item) => textoDe(item))).toEqual([
+      'Limpar filtros',
+    ]);
+  });
+
+  it('diz que o catálogo está vazio quando não há filtros, sem botão de limpar', async () => {
+    const pagina = await abrir('/', paginaDe([]));
+
+    const secao = pagina.querySelector('section');
+    expect(textoDe(secao)).toContain('O catálogo ainda não tem recursos.');
+    expect(secao?.querySelector('button')).toBeNull();
+  });
+
+  it('oferece a primeira página quando a página pedida passou da última', async () => {
+    const pagina = await abrir(
+      '/?tema=agua&page=9',
+      paginaDe([], { page: 9, total: 13, totalPages: 2 }),
+    );
+
+    const secao = pagina.querySelector('section');
+    expect(textoDe(secao)).toContain('Esta página não tem recursos.');
+    const link = Array.from(secao!.querySelectorAll('a')).find(
+      (item) => textoDe(item) === 'Ir para a primeira página',
+    );
+    expect(link?.getAttribute('href')).toBe('/?tema=agua');
+  });
+
+  it('mantém os filtros no erro de rede e tenta de novo com a mesma consulta', async () => {
+    harness = await RouterTestingHarness.create();
+    document.body.appendChild(harness.fixture.nativeElement);
+    await harness.navigateByUrl('/?q=chuva&tema=agua');
+    http.expectOne('/base/temas').flush({ data: temas });
+    http.expectOne('/base/formatos').flush({ data: formatos });
+    pedidoDeRecursos().error(new ProgressEvent('error'), { status: 0 });
+    let pagina = await renderizar();
+
+    expect(textoDe(pagina.querySelector('h2#resultado'))).toBe('Erro ao carregar');
+    const alerta = pagina.querySelector('[role="alert"]');
+    expect(textoDe(alerta?.querySelector('h3'))).toBe('Não foi possível carregar os recursos.');
+    expect(alerta?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+    expect(textoDe(alerta)).toContain(
+      'Verifique sua conexão com a internet e tente de novo. Seus filtros foram mantidos.',
+    );
+    expect(pagina.querySelector<HTMLInputElement>('#busca')?.value).toBe('chuva');
+    expect(pagina.querySelector<HTMLSelectElement>('#tema')?.value).toBe('agua');
+    expect(TestBed.inject(Router).url).toBe('/?q=chuva&tema=agua');
+
+    botao(pagina, 'Tentar de novo')!.click();
+    pagina = await renderizar();
+    expect(pagina.querySelector<HTMLInputElement>('#busca')?.value).toBe('chuva');
+    const pedido = pedidoDeRecursos();
+    expect(parametrosDe(pedido)).toEqual({ q: 'chuva', tema: 'agua', page: '1', limit: '12' });
+    pedido.flush(paginaDe([agua]));
+    pagina = await renderizar();
+    expect(pagina.querySelector('[role="alert"]')).toBeNull();
+    expect(textoDe(pagina.querySelector('h2#resultado'))).toBe(
+      '1 recurso encontrado para “chuva” no tema Água',
+    );
+  });
+
+  it('não culpa a conexão quando a API responde fora do esperado', async () => {
+    harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/');
+    http.expectOne('/base/temas').flush({ data: temas });
+    http.expectOne('/base/formatos').flush({ data: formatos });
+    pedidoDeRecursos().flush('Bad Gateway', { status: 502, statusText: 'Bad Gateway' });
+    const pagina = await renderizar();
+
+    const alerta = pagina.querySelector('[role="alert"]');
+    expect(textoDe(alerta)).toContain(
+      'O catálogo não respondeu como esperado. Tente de novo em alguns instantes.',
+    );
+    expect(textoDe(alerta)).not.toContain('conexão');
+    expect(textoDe(alerta)).not.toContain('Seus filtros foram mantidos');
+    expect(botao(pagina, 'Tentar de novo')).toBeDefined();
+  });
+
+  it('avisa perto do select quando os temas ou os formatos não carregam', async () => {
+    harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/');
+    http.expectOne('/base/temas').error(new ProgressEvent('error'), { status: 0 });
+    http
+      .expectOne('/base/formatos')
+      .flush('Erro', { status: 500, statusText: 'Internal Server Error' });
+    pedidoDeRecursos().flush(paginaDe([agua]));
+    const pagina = await renderizar();
+
+    const tema = pagina.querySelector('#tema');
+    expect(tema?.getAttribute('aria-describedby')).toBe('aviso-temas');
+    expect(textoDe(pagina.querySelector('#aviso-temas'))).toBe(
+      'Não foi possível carregar os temas. A busca continua funcionando.',
+    );
+    expect(pagina.querySelector('#formato')?.getAttribute('aria-describedby')).toBe(
+      'aviso-formatos',
+    );
+    expect(textoDe(pagina.querySelector('#aviso-formatos'))).toBe(
+      'Não foi possível carregar os formatos. A busca continua funcionando.',
+    );
+    expect(Array.from(pagina.querySelectorAll('#tema option')).map(textoDe)).toEqual([
+      'Todos os temas',
+    ]);
+    expect(textoDe(pagina.querySelector('h2#resultado'))).toBe('1 recurso encontrado');
+  });
+
+  it('não liga aviso aos selects quando os temas e os formatos carregam', async () => {
+    const pagina = await abrir('/', paginaDe([agua]));
+
+    expect(pagina.querySelector('#tema')?.hasAttribute('aria-describedby')).toBe(false);
+    expect(pagina.querySelector('#formato')?.hasAttribute('aria-describedby')).toBe(false);
+    expect(pagina.querySelector('#aviso-temas')).toBeNull();
   });
 });

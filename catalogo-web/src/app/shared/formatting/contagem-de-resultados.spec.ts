@@ -1,4 +1,4 @@
-import { descreverResultado } from './contagem-de-resultados';
+import { descreverFiltros, descreverResultado } from './contagem-de-resultados';
 
 describe('descreverResultado', () => {
   it('usa o plural a partir de dois recursos', () => {
@@ -20,6 +20,18 @@ describe('descreverResultado', () => {
   it('descreve a busca, o tema e o formato juntos', () => {
     expect(descreverResultado(1, { busca: 'chuva', tema: 'Água', formato: 'Vídeo' })).toBe(
       '1 recurso encontrado para “chuva” no tema Água e no formato Vídeo',
+    );
+  });
+});
+
+describe('descreverFiltros', () => {
+  it('fica vazio sem filtros', () => {
+    expect(descreverFiltros()).toBe('');
+  });
+
+  it('descreve a busca, o tema e o formato para o estado vazio', () => {
+    expect(descreverFiltros({ busca: 'eólica', tema: 'Água', formato: 'Jogo' })).toBe(
+      'para “eólica” no tema Água e no formato Jogo',
     );
   });
 });
