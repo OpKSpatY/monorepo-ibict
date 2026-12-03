@@ -1,5 +1,5 @@
-import type { PrismaService } from '../banco/prisma.service.js';
-import { ErroDeValidacao } from '../comum/problemas/erro-de-validacao.js';
+import type { PrismaService } from '../database/prisma.service.js';
+import { ErroDeValidacao } from '../common/problems/erro-de-validacao.js';
 import type { ConsultaRecursosDto } from './dto/consulta-recursos.dto.js';
 import { filtroDaConsulta, paraRecursoDto, RecursosService } from './recursos.service.js';
 

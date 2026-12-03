@@ -1,5 +1,5 @@
 import { carregarEnv } from '../src/carregar-env.js';
-import { urlDoBanco } from '../src/banco/url-do-banco.js';
+import { urlDoBanco } from '../src/database/url-do-banco.js';
 
 const BANCO_DOS_TESTES = 'catalogo_desenvolvimento';
 

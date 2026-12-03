@@ -1,8 +1,8 @@
 import type { INestApplication } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { FiltroProblemas } from './comum/problemas/filtro-problemas.js';
-import { criarPipeValidacao } from './comum/validacao/pipe-validacao.js';
+import { FiltroProblemas } from './common/problems/filtro-problemas.js';
+import { criarPipeValidacao } from './common/validation/pipe-validacao.js';
 
 export const PREFIXO_API = 'api/v1';
 export const CAMINHO_DOCS = 'docs';

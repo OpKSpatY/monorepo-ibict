@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { MetaPaginacaoDto } from '../../comum/paginacao/meta-paginacao.dto.js';
-import type { Pagina } from '../../comum/paginacao/paginacao.js';
+import { MetaPaginacaoDto } from '../../common/pagination/meta-paginacao.dto.js';
+import type { Pagina } from '../../common/pagination/paginacao.js';
 
 export class TemaResumoDto {
   @ApiProperty({ example: 'clima' })

@@ -1,6 +1,6 @@
 import { ValidationPipe, type ValidationError } from '@nestjs/common';
-import { ErroDeValidacao } from '../problemas/erro-de-validacao.js';
-import type { ErroDeCampo } from '../problemas/problema.js';
+import { ErroDeValidacao } from '../problems/erro-de-validacao.js';
+import type { ErroDeCampo } from '../problems/problema.js';
 
 export function errosPorCampo(erros: ValidationError[], prefixo = ''): ErroDeCampo[] {
   return erros.flatMap((erro) => {

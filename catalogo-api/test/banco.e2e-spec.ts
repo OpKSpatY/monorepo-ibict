@@ -1,4 +1,4 @@
-import { PrismaService } from '../src/banco/prisma.service.js';
+import { PrismaService } from '../src/database/prisma.service.js';
 import type { Prisma } from '../src/generated/prisma/client.js';
 
 class DesfazerTransacao extends Error {}

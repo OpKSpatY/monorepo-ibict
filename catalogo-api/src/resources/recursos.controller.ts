@@ -8,7 +8,7 @@ import {
   ApiTags,
   getSchemaPath,
 } from '@nestjs/swagger';
-import { ProblemaDto } from '../comum/problemas/problema.dto.js';
+import { ProblemaDto } from '../common/problems/problema.dto.js';
 import { ConsultaRecursosDto } from './dto/consulta-recursos.dto.js';
 import { PaginaRecursosDto } from './dto/recurso.dto.js';
 import { RecursosService } from './recursos.service.js';

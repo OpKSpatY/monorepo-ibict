@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../banco/prisma.service.js';
-import { deslocamento, montarMeta, type Pagina } from '../comum/paginacao/paginacao.js';
-import type { ErroDeCampo } from '../comum/problemas/problema.js';
-import { ErroDeValidacao } from '../comum/problemas/erro-de-validacao.js';
+import { PrismaService } from '../database/prisma.service.js';
+import { deslocamento, montarMeta, type Pagina } from '../common/pagination/paginacao.js';
+import type { ErroDeCampo } from '../common/problems/problema.js';
+import { ErroDeValidacao } from '../common/problems/erro-de-validacao.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { ConsultaRecursosDto } from './dto/consulta-recursos.dto.js';
 import type { RecursoDto } from './dto/recurso.dto.js';

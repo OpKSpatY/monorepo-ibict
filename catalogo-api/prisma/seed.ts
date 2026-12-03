@@ -1,5 +1,5 @@
 import { Logger } from '@nestjs/common';
-import { PrismaService } from '../src/banco/prisma.service.js';
+import { PrismaService } from '../src/database/prisma.service.js';
 import { carregarEnv } from '../src/carregar-env.js';
 import { semear } from './seed/semear.js';
 

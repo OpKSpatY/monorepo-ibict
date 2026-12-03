@@ -1,7 +1,7 @@
 import type { ValidationError } from '@nestjs/common';
 import { Type } from 'class-transformer';
 import { IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
-import { ErroDeValidacao } from '../problemas/erro-de-validacao.js';
+import { ErroDeValidacao } from '../problems/erro-de-validacao.js';
 import { criarPipeValidacao, errosPorCampo } from './pipe-validacao.js';
 
 class ConsultaExemplo {

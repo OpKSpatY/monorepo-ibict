@@ -4,7 +4,7 @@ import request from 'supertest';
 import { RECURSOS } from '../prisma/seed/dados.js';
 import { AppModule } from '../src/app.module.js';
 import { configurarApp } from '../src/configurar-app.js';
-import { LIMITE_PADRAO } from '../src/recursos/dto/consulta-recursos.dto.js';
+import { LIMITE_PADRAO } from '../src/resources/dto/consulta-recursos.dto.js';
 
 interface ItemListado {
   slug: string;

@@ -1,5 +1,5 @@
-import { ErroDeValidacao } from '../../comum/problemas/erro-de-validacao.js';
-import { criarPipeValidacao } from '../../comum/validacao/pipe-validacao.js';
+import { ErroDeValidacao } from '../../common/problems/erro-de-validacao.js';
+import { criarPipeValidacao } from '../../common/validation/pipe-validacao.js';
 import { ConsultaRecursosDto, LIMITE_PADRAO } from './consulta-recursos.dto.js';
 
 const pipe = criarPipeValidacao();
