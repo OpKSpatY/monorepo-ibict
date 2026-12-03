@@ -25,6 +25,9 @@ Para ver a página como em produção, sem Node na máquina, rode `docker compos
 | `npm run build` | Build de produção em `dist/catalogo-web` |
 | `npm test` | Testes unitários |
 | `npm run lint` | Lint dos arquivos `.ts` e `.html` |
+| `npm run test:a11y` | Testes de acessibilidade (axe-core e teclado) no Chromium, com a API simulada; na primeira vez, rode `npx playwright install chromium` |
+
+O roteiro manual com leitor de tela (NVDA e TalkBack) está em [`docs/roteiro-leitor-de-tela.md`](docs/roteiro-leitor-de-tela.md).
 
 ## Páginas
 

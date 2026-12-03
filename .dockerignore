@@ -11,3 +11,5 @@
 docker
 catalogo-api/src/generated
 catalogo-web/.angular
+**/test-results
+**/playwright-report

@@ -1,0 +1,55 @@
+name: Acessibilidade
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: acessibilidade-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  axe-e-teclado:
+    name: axe-core e teclado (Playwright, Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Baixar o código (actions/checkout v7.0.1)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Instalar o Node do .nvmrc (actions/setup-node v7.2.0)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Instalar o npm 11.21.3
+        run: npm install --global npm@11.21.3
+
+      - name: Instalar as dependências
+        run: npm ci -w catalogo-web
+
+      - name: Instalar o Chromium do Playwright
+        working-directory: catalogo-web
+        run: npx playwright install --with-deps chromium
+
+      - name: Rodar os testes de acessibilidade
+        run: npm run test:a11y -w catalogo-web
+
+      - name: Publicar o relatório do Playwright (actions/upload-artifact v7.0.2)
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: relatorio-acessibilidade
+          path: |
+            catalogo-web/playwright-report/
+            catalogo-web/test-results/
+          retention-days: 7
+          if-no-files-found: ignore
