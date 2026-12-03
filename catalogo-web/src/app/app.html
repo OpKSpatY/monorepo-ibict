@@ -1,0 +1,29 @@
+<a class="pular-conteudo" href="#conteudo" (click)="pularParaConteudo($event)">
+  Pular para o conteúdo
+</a>
+
+<header class="faixa bg-cabecalho pt-[calc(0.75rem+env(safe-area-inset-top))] pb-3 lg:py-5">
+  <div class="conteudo flex items-center gap-3 lg:gap-4">
+    <img class="size-10 shrink-0 lg:size-12" src="logo.svg" alt="" width="48" height="48" />
+    <div>
+      <p class="text-[1.1875rem] leading-tight font-extrabold text-sobre-escuro lg:text-2xl">
+        Catálogo de Recursos
+      </p>
+      <p class="text-[0.8125rem] leading-snug text-sobre-escuro lg:text-[0.9375rem]">
+        Sustentabilidade para jovens
+      </p>
+    </div>
+  </div>
+</header>
+
+<main id="conteudo" #conteudo tabindex="-1" class="faixa flex-1 pt-5 pb-8 lg:pt-8 lg:pb-12">
+  <div class="conteudo">
+    <router-outlet />
+  </div>
+</main>
+
+<footer class="faixa bg-superficie pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] lg:pt-6 lg:pb-[calc(2rem+env(safe-area-inset-bottom))]">
+  <p class="conteudo text-sm text-secundario lg:text-[0.9375rem]">
+    Conteúdos educacionais com licença indicada em cada recurso.
+  </p>
+</footer>
