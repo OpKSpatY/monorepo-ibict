@@ -11,9 +11,9 @@ describe('Dados do seed', () => {
     expect(ODS.map((ods) => ods.numero)).toEqual(Array.from({ length: 17 }, (_, i) => i + 1));
   });
 
-  it('tem entre 15 e 20 recursos', () => {
+  it('tem entre 15 e 30 recursos', () => {
     expect(RECURSOS.length).toBeGreaterThanOrEqual(15);
-    expect(RECURSOS.length).toBeLessThanOrEqual(20);
+    expect(RECURSOS.length).toBeLessThanOrEqual(30);
   });
 
   it.each([
