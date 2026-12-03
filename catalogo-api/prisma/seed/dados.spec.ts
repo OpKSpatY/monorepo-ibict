@@ -63,6 +63,10 @@ describe('Dados do seed', () => {
     expect(RECURSOS.filter((r) => !/^[a-z]{2,3}(-[A-Z]{2})?$/.test(r.idioma)).map((r) => r.slug)).toEqual([]);
   });
 
+  it('traz apenas recursos em português', () => {
+    expect(RECURSOS.filter((r) => !/^pt(-[A-Z]{2})?$/.test(r.idioma)).map((r) => r.slug)).toEqual([]);
+  });
+
   it('usa links https e faixa etária válida', () => {
     for (const recurso of RECURSOS) {
       expect(recurso.link, recurso.slug).toMatch(/^https:\/\//);
