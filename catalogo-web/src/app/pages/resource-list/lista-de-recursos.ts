@@ -25,13 +25,23 @@ import {
   switchMap,
 } from 'rxjs';
 import { CatalogoApi } from '../../core/api/catalogo-api';
-import { Pagina, Recurso } from '../../core/api/modelos';
+import { FormatoResumo, Lista, Pagina, Recurso, TemaResumo } from '../../core/api/modelos';
 import { FalhaDaApi } from '../../core/api/problema';
 import { ATRIBUTO_DO_CARD, RetornoALista } from '../../core/navigation/retorno-a-lista';
-import { descreverResultado } from '../../shared/formatting/contagem-de-resultados';
+import { AvisoDeErro } from '../../shared/feedback/aviso-de-erro';
+import {
+  descreverFiltros,
+  descreverResultado,
+} from '../../shared/formatting/contagem-de-resultados';
 import { formatarFaixaEtaria } from '../../shared/formatting/faixa-etaria';
 
 export const RECURSOS_POR_PAGINA = 12;
+export const MENSAGEM_DE_CARREGAMENTO = 'Carregando recursos...';
+
+interface Opcoes<T> {
+  readonly itens: T[];
+  readonly falhou: boolean;
+}
 
 interface Consulta {
   readonly q: string;
@@ -49,6 +59,14 @@ type EstadoDaLista =
 type Acao = 'paginar' | 'tentar';
 
 const CARREGANDO: EstadoDaLista = { tipo: 'carregando' };
+const ESQUELETOS = [1, 2, 3, 4, 5, 6];
+
+function carregarOpcoes<T>(lista$: Observable<Lista<T>>): Observable<Opcoes<T>> {
+  return lista$.pipe(
+    map((resposta): Opcoes<T> => ({ itens: resposta.data, falhou: false })),
+    catchError(() => of<Opcoes<T>>({ itens: [], falhou: true })),
+  );
+}
 
 function lerConsulta(parametros: ParamMap): Consulta {
   const pagina = Number(parametros.get('page'));
@@ -78,7 +96,7 @@ function prefereMenosMovimento(): boolean {
 
 @Component({
   selector: 'app-lista-de-recursos',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, AvisoDeErro],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './lista-de-recursos.html',
 })
@@ -91,6 +109,8 @@ export class ListaDeRecursos {
 
   protected readonly atributoDoCard = ATRIBUTO_DO_CARD;
   protected readonly formatarFaixaEtaria = formatarFaixaEtaria;
+  protected readonly esqueletos = ESQUELETOS;
+  protected readonly mensagemDeCarregamento = MENSAGEM_DE_CARREGAMENTO;
 
   private readonly lista = viewChild<ElementRef<HTMLElement>>('lista');
   private readonly resultado = viewChild<ElementRef<HTMLElement>>('resultado');
@@ -113,21 +133,13 @@ export class ListaDeRecursos {
   );
   protected readonly consulta = toSignal(this.consulta$, { requireSync: true });
 
-  protected readonly temas = toSignal(
-    this.api.listarTemas().pipe(
-      map((resposta) => resposta.data),
-      catchError(() => of([])),
-    ),
-    { initialValue: [] },
-  );
+  protected readonly temas = toSignal(carregarOpcoes<TemaResumo>(this.api.listarTemas()), {
+    initialValue: { itens: [], falhou: false },
+  });
 
-  protected readonly formatos = toSignal(
-    this.api.listarFormatos().pipe(
-      map((resposta) => resposta.data),
-      catchError(() => of([])),
-    ),
-    { initialValue: [] },
-  );
+  protected readonly formatos = toSignal(carregarOpcoes<FormatoResumo>(this.api.listarFormatos()), {
+    initialValue: { itens: [], falhou: false },
+  });
 
   protected readonly estado = toSignal(this.carregarEstado(), { initialValue: CARREGANDO });
 
@@ -151,15 +163,24 @@ export class ListaDeRecursos {
     return estado.tipo === 'filtro-invalido' ? estado.mensagens : [];
   });
 
+  private readonly filtrosDescritos = computed(() => {
+    const { q, tema, formato } = this.consulta();
+    return {
+      busca: q,
+      tema: tema && (this.temas().itens.find((item) => item.slug === tema)?.nome ?? tema),
+      formato:
+        formato && (this.formatos().itens.find((item) => item.slug === formato)?.nome ?? formato),
+    };
+  });
+
   protected readonly contagem = computed(() => {
     const pagina = this.pagina();
-    if (!pagina) return '';
-    const { q, tema, formato } = this.consulta();
-    return descreverResultado(pagina.meta.total, {
-      busca: q,
-      tema: tema && (this.temas().find((item) => item.slug === tema)?.nome ?? tema),
-      formato: formato && (this.formatos().find((item) => item.slug === formato)?.nome ?? formato),
-    });
+    return pagina ? descreverResultado(pagina.meta.total, this.filtrosDescritos()) : '';
+  });
+
+  protected readonly explicacaoDoVazio = computed(() => {
+    const filtros = descreverFiltros(this.filtrosDescritos());
+    return filtros ? `Não achamos recursos ${filtros}.` : 'O catálogo ainda não tem recursos.';
   });
 
   constructor() {
@@ -222,7 +243,12 @@ export class ListaDeRecursos {
 
     if (acao === 'paginar' || acao === 'tentar') this.focarResultado();
 
-    if (estado.tipo === 'carregando') return;
+    if (estado.tipo === 'carregando') {
+      if (acao === null && !this.primeiraResposta) {
+        void this.anunciador.announce(MENSAGEM_DE_CARREGAMENTO, 'polite');
+      }
+      return;
+    }
     this.acao = null;
 
     const primeiraResposta = this.primeiraResposta;
