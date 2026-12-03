@@ -40,6 +40,10 @@ export interface Pagina<T> {
   meta: MetaPaginacao;
 }
 
+export interface Lista<T> {
+  data: T[];
+}
+
 export interface FiltrosDeRecursos {
   q?: string;
   tema?: string;

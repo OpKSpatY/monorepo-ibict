@@ -153,4 +153,32 @@ describe('CatalogoApi', () => {
 
     expect(await capturarFalha(resposta)).toEqual({ tipo: 'inesperada', status: 502 });
   });
+
+  it('lista os temas para o filtro', async () => {
+    const temas = { data: [{ slug: 'agua', nome: 'Água' }] };
+    const resposta = firstValueFrom(api.listarTemas());
+
+    const requisicao = http.expectOne('/base/temas');
+    expect(requisicao.request.method).toBe('GET');
+    requisicao.flush(temas);
+
+    expect(await resposta).toEqual(temas);
+  });
+
+  it('lista os formatos para o filtro', async () => {
+    const formatos = { data: [{ slug: 'video', nome: 'Vídeo' }] };
+    const resposta = firstValueFrom(api.listarFormatos());
+
+    http.expectOne('/base/formatos').flush(formatos);
+
+    expect(await resposta).toEqual(formatos);
+  });
+
+  it('converte a falha ao listar temas', async () => {
+    const resposta = firstValueFrom(api.listarTemas());
+
+    http.expectOne('/base/temas').error(new ProgressEvent('error'), { status: 0 });
+
+    expect(await capturarFalha(resposta)).toEqual({ tipo: 'rede' });
+  });
 });

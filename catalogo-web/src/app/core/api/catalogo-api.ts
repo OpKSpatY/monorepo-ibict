@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, throwError } from 'rxjs';
-import { FiltrosDeRecursos, Pagina, Recurso } from './modelos';
+import { FiltrosDeRecursos, FormatoResumo, Lista, Pagina, Recurso, TemaResumo } from './modelos';
 import { converterFalha } from './problema';
 import { URL_BASE_DA_API } from './url-base-da-api';
 
@@ -20,6 +20,14 @@ export class CatalogoApi {
     return this.http
       .get<Recurso>(`${this.urlBase}/recursos/${encodeURIComponent(slug)}`)
       .pipe(catchError(converterErro));
+  }
+
+  listarTemas(): Observable<Lista<TemaResumo>> {
+    return this.http.get<Lista<TemaResumo>>(`${this.urlBase}/temas`).pipe(catchError(converterErro));
+  }
+
+  listarFormatos(): Observable<Lista<FormatoResumo>> {
+    return this.http.get<Lista<FormatoResumo>>(`${this.urlBase}/formatos`).pipe(catchError(converterErro));
   }
 }
 
