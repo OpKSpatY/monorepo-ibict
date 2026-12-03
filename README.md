@@ -25,7 +25,7 @@ Projeto desenvolvido como atividade prática para a bolsa PCI-DD (Desenvolviment
 
 | Projeto | O que é | Stack |
 | --- | --- | --- |
-| `catalogo-api` | API REST do catálogo: listagem com filtros e paginação, detalhe e busca por palavra-chave | Node.js 22, TypeScript, NestJS, Prisma, PostgreSQL, Jest |
+| `catalogo-api` | API REST do catálogo: listagem com filtros e paginação, detalhe e busca por palavra-chave | Node.js 22, TypeScript, NestJS, Prisma, PostgreSQL, Vitest |
 | `catalogo-web` | Página web que consome a API, seguindo a WCAG 2.2 nível AA | Angular, TypeScript, Tailwind CSS, Angular CDK (acessibilidade) |
 
 Cada projeto tem o próprio README com os detalhes de execução, testes e organização interna.
@@ -46,9 +46,19 @@ monorepo-ibict/
 
 O monorepo usa npm workspaces: toda pasta `catalogo-*` com `package.json` é um workspace.
 
-## Como executar
+## Requisitos
 
-Requisitos: Node.js 22 (veja `.nvmrc`) e npm 11 (versão fixada em `packageManager` no `package.json`). Para atualizar o npm: `npm install -g npm@11.21.3`.
+| Ferramenta | Versão | Instalação | Repositório oficial |
+| --- | --- | --- | --- |
+| Git | qualquer recente | [git-scm.com/downloads](https://git-scm.com/downloads) | [git/git](https://github.com/git/git) |
+| Node.js | 22 (veja `.nvmrc`) | [nodejs.org/en/download](https://nodejs.org/en/download) | [nodejs/node](https://github.com/nodejs/node) |
+| npm | 11 (fixada em `packageManager`) | `npm install -g npm@11.21.3` | [npm/cli](https://github.com/npm/cli) |
+| Docker (Engine e CLI) | 28 ou superior | [docs.docker.com/get-started/get-docker](https://docs.docker.com/get-started/get-docker/) | [moby/moby](https://github.com/moby/moby) e [docker/cli](https://github.com/docker/cli) |
+| Docker Compose | v2 (opcional, veja abaixo) | [docs.docker.com/compose/install](https://docs.docker.com/compose/install/) | [docker/compose](https://github.com/docker/compose) |
+
+O PostgreSQL não precisa ser instalado: ele roda no Docker, a partir da imagem oficial [`postgres`](https://hub.docker.com/_/postgres) ([docker-library/postgres](https://github.com/docker-library/postgres)). O Docker Desktop já traz o Engine, a CLI e o Compose.
+
+## Como executar
 
 ```bash
 npm ci               # instala exatamente as versões do package-lock.json, em todos os workspaces
@@ -61,13 +71,33 @@ Use `npm ci` para rodar o projeto: ele instala exatamente o que está no `packag
 
 ### Banco de dados (Docker)
 
-Requisito: Docker com Docker Compose.
+Antes da primeira execução, crie o `.env` e troque as senhas:
 
 ```bash
-cp .env.example .env          # depois troque as senhas do .env
+cp .env.example .env
+```
+
+**Com Docker Compose** (recomendado):
+
+```bash
 docker compose up -d db       # sobe o PostgreSQL 18 e cria os bancos na primeira execução
 docker compose ps             # o serviço db deve aparecer como healthy
 ```
+
+**Só com a Docker CLI**, sem o Compose (mesmo resultado, rodando na raiz do monorepo):
+
+```bash
+docker volume create catalogo_pgdata
+docker run -d --name catalogo-db --restart unless-stopped \
+  --env-file .env -e POSTGRES_DB=postgres \
+  -p 127.0.0.1:5432:5432 \
+  -v catalogo_pgdata:/var/lib/postgresql \
+  -v "$(pwd)/docker/postgres/init:/docker-entrypoint-initdb.d:ro" \
+  postgres:18.7-alpine
+docker exec catalogo-db pg_isready -U postgres -d postgres   # deve responder "accepting connections"
+```
+
+No PowerShell, troque `$(pwd)` por `${PWD}` e as barras invertidas do fim de linha por crases (`` ` ``). Para parar: `docker stop catalogo-db`; para apagar os dados: `docker rm -f catalogo-db` e `docker volume rm catalogo_pgdata`.
 
 | Banco | Ambiente | Usuário (`.env`) |
 | --- | --- | --- |
@@ -76,7 +106,7 @@ docker compose ps             # o serviço db deve aparecer como healthy
 
 - Cada usuário só conecta no próprio banco; o superusuário (`POSTGRES_USER`) serve apenas para a criação inicial.
 - A porta fica restrita a `127.0.0.1` (`DB_PORT`, padrão 5432).
-- Os bancos são criados só quando o volume está vazio. Para recriar do zero: `docker compose down -v` (apaga os dados).
+- Os bancos são criados só quando o volume está vazio. Para recriar do zero: `docker compose down -v` (apaga os dados), ou os comandos de remoção acima, se usou a Docker CLI.
 
 A execução completa (banco, API e página com um comando) será documentada aqui quando a API e a página tiverem imagem Docker.
 
@@ -92,6 +122,6 @@ A execução completa (banco, API e página com um comando) será documentada aq
 | Alteração | Descrição | Data |
 | --- | --- | --- |
 | Banco de dados | Schema Prisma do catálogo conforme o MER (recursos, temas ligados aos ODS, formatos e licenças), com busca textual em português sem acento e regras de integridade no próprio banco | 02/12/2026 |
-| Execução com Docker | PostgreSQL 18 no Docker Compose, com os bancos de desenvolvimento e de produção isolados por usuário e a porta restrita à máquina local | 02/12/2026 |
+| Execução com Docker | PostgreSQL 18 pelo Docker Compose ou só pela Docker CLI, com os bancos de desenvolvimento e de produção isolados por usuário e a porta restrita à máquina local | 02/12/2026 |
 | API do catálogo | Base da `catalogo-api` em NestJS: prefixo `/api/v1`, validação global, erros no formato Problem Details (RFC 9457), documentação Swagger em `/docs` e testes unitários e e2e | 02/12/2026 |
 | Infraestrutura do monorepo | Monorepo com npm workspaces e README geral; ambientes de desenvolvimento (`develop`) e produção (`main`), com template de issue GMUD para registrar cada subida | 02/12/2026 |
