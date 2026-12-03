@@ -1,5 +1,8 @@
 name: catalogo
 
+x-banco-producao: &banco-producao
+  DATABASE_URL: postgresql://${PROD_DB_USER}:${PROD_DB_PASSWORD}@db:5432/catalogo_producao
+
 services:
   db:
     image: postgres:18.7-alpine
@@ -18,10 +21,48 @@ services:
       - catalogo_pgdata:/var/lib/postgresql
       - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d postgres"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d postgres"]
       interval: 5s
       timeout: 3s
       retries: 10
+
+  migracao:
+    build:
+      context: .
+      dockerfile: catalogo-api/Dockerfile
+      target: migracao
+    environment: *banco-producao
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build:
+      context: .
+      dockerfile: catalogo-api/Dockerfile
+      target: producao
+    restart: unless-stopped
+    environment:
+      <<: *banco-producao
+      PORT: 3000
+    ports:
+      - "127.0.0.1:${API_PORT:-3000}:3000"
+    depends_on:
+      migracao:
+        condition: service_completed_successfully
+
+  web:
+    build:
+      context: .
+      dockerfile: catalogo-web/Dockerfile
+    restart: unless-stopped
+    environment:
+      API_UPSTREAM: http://api:3000
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
 
 volumes:
   catalogo_pgdata:

@@ -1,0 +1,59 @@
+{
+  "data": [
+    {
+      "id": 1,
+      "slug": "agua-de-onde-vem",
+      "titulo": "Água: de onde vem e para onde vai",
+      "descricao": "Vídeo curto que acompanha o caminho da água, da nascente até a torneira de casa.\n\nMostra também o que acontece com o esgoto e por que tratar a água importa.",
+      "formato": { "slug": "video", "nome": "Vídeo" },
+      "temas": [{ "slug": "agua", "nome": "Água" }],
+      "idadeMinima": 10,
+      "idadeMaxima": 14,
+      "link": "https://exemplo.org/agua-de-onde-vem",
+      "idioma": "pt-BR",
+      "licenca": {
+        "codigo": "CC-BY-4.0",
+        "nome": "Creative Commons Atribuição 4.0 Internacional",
+        "url": "https://creativecommons.org/licenses/by/4.0/deed.pt-br"
+      }
+    },
+    {
+      "id": 2,
+      "slug": "energia-do-sol",
+      "titulo": "Energia que vem do sol",
+      "descricao": "Episódio de áudio sobre como os painéis solares transformam luz em eletricidade.",
+      "formato": { "slug": "audio", "nome": "Áudio" },
+      "temas": [{ "slug": "energia", "nome": "Energia" }],
+      "idadeMinima": 12,
+      "idadeMaxima": null,
+      "link": "https://exemplo.org/energia-do-sol",
+      "idioma": "pt-BR",
+      "licenca": {
+        "codigo": "CC-BY-SA-4.0",
+        "nome": "Creative Commons Atribuição-CompartilhaIgual 4.0",
+        "url": null
+      }
+    },
+    {
+      "id": 3,
+      "slug": "horta-na-escola",
+      "titulo": "Horta na escola",
+      "descricao": "Guia em texto para montar uma horta com a turma e aproveitar a água da chuva.",
+      "formato": { "slug": "texto", "nome": "Texto" },
+      "temas": [
+        { "slug": "agua", "nome": "Água" },
+        { "slug": "alimentacao", "nome": "Alimentação" }
+      ],
+      "idadeMinima": 8,
+      "idadeMaxima": 12,
+      "link": "https://exemplo.org/horta-na-escola",
+      "idioma": "pt-BR",
+      "licenca": {
+        "codigo": "CC-BY-NC-4.0",
+        "nome": "Creative Commons Atribuição-NãoComercial 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc/4.0/deed.pt-br"
+      }
+    }
+  ],
+  "meta": { "page": 1, "limit": 12, "total": 15, "totalPages": 2 }
+}

@@ -17,6 +17,8 @@ API REST do Catálogo de Recursos: recursos educacionais sobre sustentabilidade,
 
 ## Como executar
 
+Para só usar a API, `docker compose up -d` na raiz sobe banco, migrations, seed e API (veja o README da raiz). A imagem é definida em `Dockerfile`. Os passos abaixo são para desenvolver; se a API do Compose estiver no ar, ela já ocupa a porta 3000, então pare-a (`docker compose stop api`) ou use outra `PORT`.
+
 Antes, suba o banco pelo Docker (veja o README da raiz) e crie o `.env` da API:
 
 ```bash
@@ -53,12 +55,12 @@ npm run build -w catalogo-api
 | Suíte | Onde | O que cobre |
 | --- | --- | --- |
 | Unitários | `src/**/*.spec.ts`, `prisma/seed/dados.spec.ts` | Serviço de recursos com o Prisma simulado (filtros, paginação, busca, recurso inexistente, ordem por relevância), validação da consulta (limites, slug, parâmetro repetido ou desconhecido), formato Problem Details e dados do seed |
-| e2e da API | `test/app.e2e-spec.ts`, `test/recursos.e2e-spec.ts` | As rotas de verdade, com Supertest: saúde, listagem com filtros e paginação, busca ("agua" encontra "Água"), detalhe, 400, 404, cabeçalhos de segurança e o documento do Swagger |
+| e2e da API | `test/app.e2e-spec.ts`, `test/recursos.e2e-spec.ts`, `test/vocabularios.e2e-spec.ts` | As rotas de verdade, com Supertest: saúde, listagem com filtros e paginação, busca ("agua" encontra "Água"), detalhe, temas e formatos, 400, 404, cabeçalhos de segurança e o documento do Swagger |
 | e2e do banco | `test/banco.e2e-spec.ts`, `test/seed.e2e-spec.ts` | Busca textual, pesos, checagens, ordem dos títulos em português e idempotência do seed |
 
 Os testes e2e usam o `catalogo_desenvolvimento` com o seed aplicado e não deixam rastro: os do banco rodam em transação desfeita, os da API só leem. Antes de rodar, o setup confere o nome do banco e para se não for o de desenvolvimento.
 
-A cobertura mede o código da API e do seed (sem o cliente gerado pelo Prisma) e falha abaixo de 95% de linhas, instruções e funções ou de 85% de ramos. Em 02/12/2026: 99,5% das linhas, 100% das funções e 89,5% dos ramos; os ramos que faltam são, na maior parte, metadados que o TypeScript gera para os decorators.
+A cobertura mede o código da API e do seed (sem o cliente gerado pelo Prisma) e falha abaixo de 95% de linhas, instruções e funções ou de 85% de ramos. Em 03/12/2026: 99,5% das linhas, 100% das funções e 88,6% dos ramos; os ramos que faltam são, na maior parte, metadados que o TypeScript gera para os decorators.
 
 ## Banco de dados
 
@@ -97,7 +99,10 @@ Os dados ficam em `prisma/seed/dados.ts` e são gravados por `upsert` em chaves 
 | GET | `/api/v1/saude` | Verifica se a API está no ar |
 | GET | `/api/v1/recursos` | Lista e busca os recursos, com filtros por tema e formato e paginação |
 | GET | `/api/v1/recursos/{slug}` | Mostra o detalhe de um recurso |
- A documentação interativa, com exemplos, fica em `/docs`.
+| GET | `/api/v1/temas` | Lista os temas, opções do filtro `tema` |
+| GET | `/api/v1/formatos` | Lista os formatos, opções do filtro `formato` |
+
+A documentação interativa, com exemplos, fica em `/docs`.
 
 ### Listagem de recursos
 
@@ -160,6 +165,14 @@ curl "http://localhost:3000/api/v1/recursos?q=sustentavel&formato=livro&limit=5"
 curl "http://localhost:3000/api/v1/recursos/simulacao-efeito-estufa"
 ```
 
+### Temas e formatos
+
+`GET /api/v1/temas` e `GET /api/v1/formatos` devolvem as opções dos filtros da listagem, com o mesmo `slug` aceito em `tema` e `formato`, em ordem alfabética do português:
+
+```json
+{ "data": [{ "slug": "agua", "nome": "Água" }, { "slug": "clima", "nome": "Clima" }] }
+```
+
 ## Erros
 
 Toda resposta de erro segue o formato **Problem Details** ([RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html)), com o tipo de mídia `application/problem+json`:
@@ -192,8 +205,10 @@ src/
 │   ├── problems/            # formato Problem Details, filtro global de exceções e exemplos de erro no Swagger
 │   └── validation/          # pipe global de validação, erros por campo e regra de slug
 ├── resources/               # rotas de recursos: listagem, busca e detalhe (controller, serviço e DTOs)
+├── vocabularies/            # rotas de temas e formatos (opções dos filtros)
 └── health/                  # rota de saúde
 prisma/                      # schema, migrations e seed (dados em seed/dados.ts)
+Dockerfile                   # imagem: construcao, migracao e producao
 test/                        # testes e2e
 ```
 
