@@ -1,4 +1,4 @@
-import { PrismaService } from '../src/banco/prisma.service.js';
+import { PrismaService } from '../src/database/prisma.service.js';
 import { RECURSOS } from '../prisma/seed/dados.js';
 import { semear } from '../prisma/seed/semear.js';
 

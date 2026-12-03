@@ -5,7 +5,7 @@ import {
   type ArgumentsHost,
 } from '@nestjs/common';
 import type { HttpAdapterHost } from '@nestjs/core';
-import { ErroDeValidacao } from '../validacao/pipe-validacao.js';
+import { ErroDeValidacao } from './erro-de-validacao.js';
 import { FiltroProblemas, montarProblema } from './filtro-problemas.js';
 import { TIPO_MIDIA_PROBLEMA } from './problema.js';
 

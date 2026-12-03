@@ -7,7 +7,7 @@ import {
   type ExceptionFilter,
 } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
-import { ErroDeValidacao } from '../validacao/pipe-validacao.js';
+import { ErroDeValidacao } from './erro-de-validacao.js';
 import { TIPO_MIDIA_PROBLEMA, tituloDoStatus, type Problema } from './problema.js';
 
 const DETALHE_ERRO_INTERNO = 'Ocorreu um erro inesperado. Tente de novo em instantes.';

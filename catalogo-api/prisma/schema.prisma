@@ -78,6 +78,7 @@ model Recurso {
   @@index([formatoId])
   @@index([licencaId])
   @@index([busca], type: Gin)
+  @@index([titulo, id])
   @@map("recurso")
 }
 

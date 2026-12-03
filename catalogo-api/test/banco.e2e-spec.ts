@@ -1,4 +1,4 @@
-import { PrismaService } from '../src/banco/prisma.service.js';
+import { PrismaService } from '../src/database/prisma.service.js';
 import type { Prisma } from '../src/generated/prisma/client.js';
 
 class DesfazerTransacao extends Error {}
@@ -47,6 +47,25 @@ describe('Schema do banco (e2e)', () => {
       WHERE id = ${id} AND busca @@ websearch_to_tsquery('portugues_sem_acento', ${termos})`;
     return linhas.length === 1;
   }
+
+  it('ordena os títulos como em português: acento e maiúscula não mandam para o fim', async () => {
+    await dentroDeTransacaoDesfeita(async (tx) => {
+      const { formatoId, licencaId } = await criarRecurso(tx, { slug: 'teste-zebra', titulo: 'Zebra' });
+      for (const [slug, titulo] of [['teste-agua', 'Água'], ['teste-abelha', 'abelha'], ['teste-bola', 'Bola']]) {
+        await tx.recurso.create({
+          data: { slug, titulo, descricao: titulo, formatoId, licencaId, idadeMinima: 0, link: 'https://example.org' },
+        });
+      }
+
+      const ordem = await tx.recurso.findMany({
+        where: { slug: { startsWith: 'teste-' } },
+        orderBy: [{ titulo: 'asc' }, { id: 'asc' }],
+        select: { titulo: true },
+      });
+
+      expect(ordem.map((r) => r.titulo)).toEqual(['abelha', 'Água', 'Bola', 'Zebra']);
+    });
+  });
 
   it('encontra o recurso pela busca textual, com ou sem acento', async () => {
     await dentroDeTransacaoDesfeita(async (tx) => {

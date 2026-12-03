@@ -1,5 +1,6 @@
-import { BadRequestException, ValidationPipe, type ValidationError } from '@nestjs/common';
-import type { ErroDeCampo } from '../problemas/problema.js';
+import { ValidationPipe, type ValidationError } from '@nestjs/common';
+import { ErroDeValidacao } from '../problems/erro-de-validacao.js';
+import type { ErroDeCampo } from '../problems/problema.js';
 
 export function errosPorCampo(erros: ValidationError[], prefixo = ''): ErroDeCampo[] {
   return erros.flatMap((erro) => {
@@ -11,17 +12,12 @@ export function errosPorCampo(erros: ValidationError[], prefixo = ''): ErroDeCam
   });
 }
 
-export class ErroDeValidacao extends BadRequestException {
-  constructor(readonly erros: ErroDeCampo[]) {
-    super('Um ou mais parâmetros são inválidos.');
-  }
-}
-
 export function criarPipeValidacao(): ValidationPipe {
   return new ValidationPipe({
     whitelist: true,
     forbidNonWhitelisted: true,
     transform: true,
+    stopAtFirstError: true,
     exceptionFactory: (erros) => new ErroDeValidacao(errosPorCampo(erros)),
   });
 }
