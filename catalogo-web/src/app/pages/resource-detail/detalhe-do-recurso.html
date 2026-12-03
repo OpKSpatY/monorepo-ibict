@@ -1,0 +1,148 @@
+@switch (estado().tipo) {
+  @case ('carregando') {
+    <div aria-busy="true">
+      <p #titulo tabindex="-1" role="status" class="text-secundario lg:text-lg">
+        Carregando recurso...
+      </p>
+    </div>
+  }
+  @case ('nao-encontrado') {
+    <app-pagina-nao-encontrada
+      tituloDoAviso="Recurso não encontrado"
+      explicacao="O endereço pode estar incompleto ou o recurso saiu do catálogo."
+    />
+  }
+  @case ('erro') {
+    <div class="flex flex-col gap-5">
+      <a class="inline-block w-fit py-0.5 font-bold" [routerLink]="retorno.destino()">
+        <span aria-hidden="true">‹ </span>Voltar para a lista
+      </a>
+      <div
+        role="alert"
+        class="flex max-w-[42.5rem] flex-col gap-3 rounded-card border-2 border-erro bg-erro-fundo p-4 lg:p-6"
+      >
+        <h1 #titulo tabindex="-1" class="text-lg leading-snug font-extrabold text-erro lg:text-xl">
+          Não foi possível carregar o recurso.
+        </h1>
+        <p>
+          @if (semConexao()) {
+            Verifique sua conexão com a internet e tente de novo.
+          } @else {
+            O catálogo não respondeu como esperado. Tente de novo em alguns instantes.
+          }
+        </p>
+        <button type="button" class="botao-primario w-full lg:w-fit" (click)="tentarDeNovo()">
+          Tentar de novo
+        </button>
+      </div>
+    </div>
+  }
+  @case ('pronto') {
+    @if (recurso(); as recurso) {
+      <article class="flex flex-col gap-5 lg:gap-8">
+        <div class="flex flex-col gap-4 lg:gap-6">
+          <a class="inline-block w-fit py-0.5 font-bold" [routerLink]="retorno.destino()">
+            <span aria-hidden="true">‹ </span>Voltar para a lista
+          </a>
+          <div class="flex flex-col gap-3">
+            <h1
+              #titulo
+              tabindex="-1"
+              class="text-2xl leading-tight font-extrabold focus:outline-none lg:text-[2.125rem]"
+            >
+              {{ recurso.titulo }}
+            </h1>
+            <ul class="flex flex-wrap gap-2">
+              @for (tema of recurso.temas; track tema.slug) {
+                <li
+                  class="rounded-full bg-chip-tema-fundo px-3 py-0.5 text-sm font-bold text-chip-tema-texto"
+                >
+                  {{ tema.nome }}
+                </li>
+              }
+              <li
+                class="rounded-full bg-chip-formato-fundo px-3 py-0.5 text-sm font-bold text-chip-formato-texto"
+              >
+                {{ recurso.formato.nome }}
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div
+          class="grid gap-6 lg:grid-cols-[minmax(0,42.5rem)_22.5rem] lg:justify-between lg:gap-12"
+        >
+          <div class="flex flex-col gap-4 lg:text-lg lg:leading-relaxed">
+            @for (paragrafo of paragrafos(); track $index) {
+              <p>{{ paragrafo }}</p>
+            }
+          </div>
+
+          <aside
+            aria-labelledby="titulo-informacoes"
+            class="flex flex-col gap-4 lg:self-start lg:rounded-card lg:border lg:border-borda-card lg:p-6"
+          >
+            <h2 id="titulo-informacoes" class="text-xl font-extrabold">Informações</h2>
+            <dl class="flex flex-col">
+              <div class="border-b border-borda-card py-3">
+                <dt class="text-sm font-bold text-secundario">
+                  {{ recurso.temas.length > 1 ? 'Temas' : 'Tema' }}
+                </dt>
+                <dd>{{ nomesDosTemas() }}</dd>
+              </div>
+              <div class="border-b border-borda-card py-3">
+                <dt class="text-sm font-bold text-secundario">Formato</dt>
+                <dd>{{ recurso.formato.nome }}</dd>
+              </div>
+              <div class="border-b border-borda-card py-3">
+                <dt class="text-sm font-bold text-secundario">Faixa etária</dt>
+                <dd>{{ faixaEtaria() }}</dd>
+              </div>
+              <div class="border-b border-borda-card py-3">
+                <dt class="text-sm font-bold text-secundario">Licença</dt>
+                <dd>
+                  @if (recurso.licenca.url; as urlDaLicenca) {
+                    <a class="inline-block py-0.5" [href]="urlDaLicenca">{{
+                      recurso.licenca.nome
+                    }}</a>
+                  } @else {
+                    {{ recurso.licenca.nome }}
+                  }
+                </dd>
+              </div>
+            </dl>
+            <div class="flex flex-col gap-2">
+              <a
+                class="botao-primario w-full"
+                [href]="recurso.link"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-describedby="aviso-link-externo"
+              >
+                Acessar recurso
+                <svg
+                  aria-hidden="true"
+                  focusable="false"
+                  class="size-4 shrink-0"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M9 2h5v5M14 2 7 9M12 9.5V13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3.5"
+                  />
+                </svg>
+              </a>
+              <p id="aviso-link-externo" class="text-center text-sm text-secundario">
+                Abre o site do recurso em outra aba.
+              </p>
+            </div>
+          </aside>
+        </div>
+      </article>
+    }
+  }
+}

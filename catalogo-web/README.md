@@ -44,8 +44,12 @@ src/
     ├── app.ts, app.html     casca: link "Pular para o conteúdo", cabeçalho, main e rodapé
     ├── app.routes.ts        rotas, cada uma com o próprio título
     ├── core/api/            client único da API (CatalogoApi), tipos do contrato e Problem Details
+    ├── core/navigation/     RetornoALista: URL da lista com filtros e foco de volta ao card
     ├── core/titles/         título da página no formato "... | Catálogo de Recursos"
-    └── pages/home/          página inicial
+    ├── shared/formatting/   textos derivados dos dados (faixa etária)
+    ├── pages/home/          página inicial
+    ├── pages/resource-detail/  detalhe de um recurso
+    └── pages/not-found/     página não encontrada (rota coringa e recurso inexistente)
 ```
 
 Pastas em inglês; arquivos, classes, funções e textos em português.
@@ -57,3 +61,29 @@ Pastas em inglês; arquivos, classes, funções e textos em português.
 - `problema`: a API respondeu em Problem Details (RFC 9457), com `title`, `status`, `detail` e, em erro de validação, `erros` por campo;
 - `rede`: a API não respondeu (sem conexão ou servidor fora do ar);
 - `inesperada`: resposta de erro em outro formato, com o status HTTP.
+
+## Rotas
+
+| Rota | Página | Título |
+| --- | --- | --- |
+| `/` | Lista de recursos | "Encontre recursos \| Catálogo de Recursos" |
+| `/recursos/:slug` | Detalhe do recurso | o título do recurso, definido depois de carregar; "Recurso não encontrado" ou "Erro ao carregar o recurso" nas falhas |
+| qualquer outra | Página não encontrada | "Página não encontrada \| Catálogo de Recursos" |
+
+Todas as páginas são carregadas sob demanda (`loadComponent`).
+
+## Detalhe do recurso
+
+- Ao abrir, o foco vai para o `h1` com o título do recurso; as informações ficam numa `dl` dentro de um `aside`.
+- Enquanto carrega, mostra "Carregando recurso..." num contêiner com `aria-busy`.
+- Se a API responde 404 (ou 400, slug fora do formato), mostra a mesma tela da página não encontrada, com o texto de recurso e o `h1` focado.
+- Sem conexão ou com resposta inesperada, mostra a mensagem com `role="alert"` e o botão "Tentar de novo", que refaz a chamada.
+- O link "Acessar recurso" abre em outra aba (`target="_blank" rel="noopener noreferrer"`) e é descrito pelo aviso visível "Abre o site do recurso em outra aba." (`aria-describedby`); o ícone é `aria-hidden`.
+
+## Voltar à lista com o foco no card
+
+`RetornoALista` (`core/navigation/retorno-a-lista.ts`) guarda a URL da lista, com os filtros, e o slug do último recurso aberto. O detalhe registra o slug ao carregar e o link "Voltar para a lista" usa `retorno.destino()`. A lista deve:
+
+1. A cada mudança de filtros, busca ou página, chamar `retorno.lembrarLista(router.url)` (só aceita caminhos internos, começando por `/`).
+2. Marcar o link de cada card com o atributo `data-recurso-slug` (constante `ATRIBUTO_DO_CARD`) igual ao slug do recurso.
+3. Depois que os cards forem renderizados com os dados da API (por exemplo, num `afterNextRender` disparado ao receber a página), chamar `retorno.devolverFoco(elementoDaLista)`. O método foca o link do card do recurso aberto e esquece o slug; devolve `false` e não mexe no foco quando nenhum recurso foi aberto ou o card não está na página atual.

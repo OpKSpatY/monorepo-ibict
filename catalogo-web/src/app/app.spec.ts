@@ -66,10 +66,13 @@ describe('App', () => {
     expect(TestBed.inject(Title).getTitle()).toBe('Encontre recursos | Catálogo de Recursos');
   });
 
-  it('leva um endereço desconhecido para a página inicial', async () => {
+  it('mostra a página não encontrada num endereço desconhecido', async () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/endereco-que-nao-existe');
 
-    expect(TestBed.inject(Router).url).toBe('/');
+    expect(TestBed.inject(Router).url).toBe('/endereco-que-nao-existe');
+    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain(
+      'Página não encontrada',
+    );
   });
 });
