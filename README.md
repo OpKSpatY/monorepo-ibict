@@ -77,6 +77,26 @@ docker compose ps       # db e api como healthy; migracao como Exited (0)
 
 A cada subida, o serviço `migracao` aplica as migrations pendentes e roda o seed (que atualiza sem duplicar); a API só sobe depois que ele termina sem erro. Para parar: `docker compose down`; para apagar também os dados: `docker compose down -v`. Depois de atualizar o código, use `docker compose up -d --build`.
 
+**Um serviço de cada vez.** Cada parte também sobe sozinha:
+
+```bash
+docker compose up -d db                              # só o banco
+docker compose run --rm migracao npm run db:deploy   # só as migrations
+docker compose run --rm migracao npm run db:seed     # só o seed
+docker compose up -d --no-deps api                   # só a API, sem rodar migrations nem seed
+```
+
+O `--no-deps` sobe a API sem esperar o banco nem rodar o serviço `migracao`, então use-o quando o banco já estiver no ar com as migrations aplicadas (por exemplo, para reiniciar só a API depois de um `--build`). Para usar a imagem da API com outro banco, sem o Compose, passe a `DATABASE_URL`; um PostgreSQL da própria máquina é acessível dentro do container por `host.docker.internal` (no Linux, acrescente `--add-host=host.docker.internal:host-gateway` ao `docker run`):
+
+```bash
+docker build -f catalogo-api/Dockerfile --target producao -t catalogo-api .
+docker run -d --name catalogo-api -p 127.0.0.1:3000:3000 \
+  -e DATABASE_URL="postgresql://catalogo_dev:<senha>@host.docker.internal:5432/catalogo_desenvolvimento" \
+  catalogo-api
+```
+
+A API sobe mesmo com o banco fora do ar: `/api/v1/saude` responde, mas as rotas de recursos respondem 500 até o banco voltar.
+
 A imagem da API (`catalogo-api/Dockerfile`) tem três etapas: `construcao` instala tudo e compila; `migracao` reaproveita essa etapa para rodar o Prisma e o seed; `producao` leva só o código compilado e as dependências de produção, roda como usuário sem privilégio (`node`) e responde ao healthcheck em `/api/v1/saude`.
 
 ### Desenvolvimento (Node na máquina)
