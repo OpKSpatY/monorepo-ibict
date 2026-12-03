@@ -21,7 +21,6 @@ export class ConsultaRecursosDto {
       'Palavras-chave buscadas no título e na descrição, em português e sem diferença de acento. ' +
       'Aceita frase entre aspas, "or" e "-" para excluir. Palavras vazias ("de", "a") são ignoradas; ' +
       'uma busca só com elas não retorna nada. Com busca, os mais relevantes vêm primeiro.',
-    example: 'agua',
     maxLength: BUSCA_MAXIMA,
   })
   @Transform(textoAparado)
@@ -34,7 +33,6 @@ export class ConsultaRecursosDto {
   @ApiPropertyOptional({
     type: String,
     description: 'Slug do tema (ex.: agua, clima, energia). Vazio equivale a não filtrar.',
-    example: 'agua',
     maxLength: 60,
     pattern: SLUG.source,
   })
@@ -48,7 +46,6 @@ export class ConsultaRecursosDto {
   @ApiPropertyOptional({
     type: String,
     description: 'Slug do formato (ex.: video, jogo, livro). Vazio equivale a não filtrar.',
-    example: 'video',
     maxLength: 40,
     pattern: SLUG.source,
   })
@@ -59,7 +56,7 @@ export class ConsultaRecursosDto {
   @IsString({ message: 'formato deve ser informado uma única vez.' })
   formato?: string;
 
-  @ApiPropertyOptional({ type: Number, description: 'Página, a partir de 1.', default: 1, minimum: 1, maximum: PAGINA_MAXIMA })
+  @ApiPropertyOptional({ type: 'integer', description: 'Página, a partir de 1.', default: 1, minimum: 1, maximum: PAGINA_MAXIMA })
   @Transform(inteiroDaQuery)
   @IsOptional()
   @Min(1, { message: 'page deve ser no mínimo 1.' })
@@ -68,7 +65,7 @@ export class ConsultaRecursosDto {
   page: number = 1;
 
   @ApiPropertyOptional({
-    type: Number,
+    type: 'integer',
     description: 'Itens por página.',
     default: LIMITE_PADRAO,
     minimum: 1,
