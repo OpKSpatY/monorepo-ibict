@@ -223,7 +223,12 @@ describe('GET /api/v1/recursos?q= (e2e)', () => {
   it('"agua" encontra "Água", com o termo no título antes do termo só na descrição', async () => {
     const resposta = await buscar({ q: 'agua' }).expect(200);
 
-    expect(slugs(resposta)[0]).toBe('infografico-ciclo-da-agua');
+    const semAcento = (texto: string) => texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+    const titulos = new Map(RECURSOS.map((recurso) => [recurso.slug, semAcento(recurso.titulo)]));
+    const temNoTitulo = slugs(resposta).map((slug) => titulos.get(slug)?.includes('agua') ?? false);
+
+    expect(temNoTitulo[0]).toBe(true);
+    expect(temNoTitulo).toEqual([...temNoTitulo].sort((a, b) => Number(b) - Number(a)));
     expect(slugs(resposta)).toEqual(expect.arrayContaining(['artigo-pegada-hidrica']));
     expect(resposta.body.meta.total).toBe(slugs(resposta).length);
   });
