@@ -1,0 +1,7 @@
+{
+  "data": [
+    { "slug": "audio", "nome": "Áudio" },
+    { "slug": "texto", "nome": "Texto" },
+    { "slug": "video", "nome": "Vídeo" }
+  ]
+}

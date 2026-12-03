@@ -1,0 +1,7 @@
+{
+  "data": [
+    { "slug": "agua", "nome": "Água" },
+    { "slug": "alimentacao", "nome": "Alimentação" },
+    { "slug": "energia", "nome": "Energia" }
+  ]
+}
