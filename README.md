@@ -176,10 +176,15 @@ docker run -d --name catalogo-api --restart unless-stopped --network catalogo \
 - **Gestão:** o trabalho é acompanhado num GitHub Project, em épico, issues por área, agrupadores e tarefas.
 - **Commits:** [Conventional Commits](https://www.conventionalcommits.org/pt-br/v1.0.0/) em português, com o motivo, o efeito e como verificar.
 
+## Licença
+
+O código está sob a licença [MIT](LICENSE). Os recursos educacionais listados no catálogo pertencem aos seus autores e seguem a licença indicada em cada um.
+
 ## Histórico de mudanças
 
 | Alteração | Descrição | Data |
 | --- | --- | --- |
+| Licença | Código aberto sob a licença MIT, com a ressalva de que os recursos catalogados seguem a licença de cada autor | 03/12/2026 |
 | Auditoria de acessibilidade | Auditoria WCAG 2.2 AA da página no navegador (Lighthouse, axe, teclado, reflow e espaçamento de texto); o chip de formato passa a se distinguir do de tema pela forma, não só pela cor | 03/12/2026 |
 | Ajustes da página e do catálogo | Link de voltar maior, com seta de 24 px; link do vídeo "A viagem de Kemi" corrigido e seis vídeos novos no catálogo, que passa a ter 26 recursos | 03/12/2026 |
 | Integração contínua | Lint, build e testes da API (com PostgreSQL) e da página a cada push e pull request para `develop` e `main`, além dos testes de acessibilidade | 03/12/2026 |
