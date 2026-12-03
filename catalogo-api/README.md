@@ -17,6 +17,8 @@ API REST do Catálogo de Recursos: recursos educacionais sobre sustentabilidade,
 
 ## Como executar
 
+Para só usar a API, `docker compose up -d` na raiz sobe banco, migrations, seed e API (veja o README da raiz). A imagem é definida em `Dockerfile`. Os passos abaixo são para desenvolver; se a API do Compose estiver no ar, ela já ocupa a porta 3000, então pare-a (`docker compose stop api`) ou use outra `PORT`.
+
 Antes, suba o banco pelo Docker (veja o README da raiz) e crie o `.env` da API:
 
 ```bash
@@ -194,6 +196,7 @@ src/
 ├── resources/               # rotas de recursos: listagem, busca e detalhe (controller, serviço e DTOs)
 └── health/                  # rota de saúde
 prisma/                      # schema, migrations e seed (dados em seed/dados.ts)
+Dockerfile                   # imagem: construcao, migracao e producao
 test/                        # testes e2e
 ```
 

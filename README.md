@@ -37,7 +37,7 @@ monorepo-ibict/
 ├── catalogo-api/        # backend (NestJS); veja catalogo-api/README.md
 ├── catalogo-web/        # frontend (em construção)
 ├── docker/              # scripts de inicialização do PostgreSQL
-├── docker-compose.yml   # serviços (hoje: banco de dados)
+├── docker-compose.yml   # serviços: banco, migração e API
 ├── .env.example         # variáveis do Compose, com valores fictícios
 ├── .github/             # templates de issue (GMUD) e logo (assets/)
 ├── package.json         # npm workspaces
@@ -59,6 +59,27 @@ O monorepo usa npm workspaces: toda pasta `catalogo-*` com `package.json` é um 
 O PostgreSQL não precisa ser instalado: ele roda no Docker, a partir da imagem oficial [`postgres`](https://hub.docker.com/_/postgres) ([docker-library/postgres](https://github.com/docker-library/postgres)). O Docker Desktop já traz o Engine, a CLI e o Compose.
 
 ## Como executar
+
+### Tudo com Docker (recomendado)
+
+Só precisa do Docker. Na raiz do monorepo:
+
+```bash
+cp .env.example .env    # troque as senhas (sem @ : / ? # nas senhas, porque elas entram na URL do banco)
+docker compose up -d    # sobe o banco, aplica migrations e seed no catalogo_producao e sobe a API
+docker compose ps       # db e api como healthy; migracao como Exited (0)
+```
+
+| Endereço | O que é |
+| --- | --- |
+| http://localhost:3000/api/v1/recursos | API (porta em `API_PORT`, padrão 3000) |
+| http://localhost:3000/docs | Documentação interativa (Swagger UI) |
+
+A cada subida, o serviço `migracao` aplica as migrations pendentes e roda o seed (que atualiza sem duplicar); a API só sobe depois que ele termina sem erro. Para parar: `docker compose down`; para apagar também os dados: `docker compose down -v`. Depois de atualizar o código, use `docker compose up -d --build`.
+
+A imagem da API (`catalogo-api/Dockerfile`) tem três etapas: `construcao` instala tudo e compila; `migracao` reaproveita essa etapa para rodar o Prisma e o seed; `producao` leva só o código compilado e as dependências de produção, roda como usuário sem privilégio (`node`) e responde ao healthcheck em `/api/v1/saude`.
+
+### Desenvolvimento (Node na máquina)
 
 ```bash
 npm ci               # instala exatamente as versões do package-lock.json, em todos os workspaces
@@ -108,7 +129,22 @@ No PowerShell, troque `$(pwd)` por `${PWD}` e as barras invertidas do fim de lin
 - A porta fica restrita a `127.0.0.1` (`DB_PORT`, padrão 5432).
 - Os bancos são criados só quando o volume está vazio. Para recriar do zero: `docker compose down -v` (apaga os dados), ou os comandos de remoção acima, se usou a Docker CLI.
 
-A execução completa (banco, API e página com um comando) será documentada aqui quando a API e a página tiverem imagem Docker.
+Para subir a API também só com a Docker CLI, com o banco `catalogo-db` acima no ar (troque `<senha>` pelo `PROD_DB_PASSWORD` do `.env`):
+
+```bash
+docker network create catalogo
+docker network connect catalogo catalogo-db
+docker build -f catalogo-api/Dockerfile --target migracao -t catalogo-migracao .
+docker build -f catalogo-api/Dockerfile --target producao -t catalogo-api .
+docker run --rm --network catalogo \
+  -e DATABASE_URL="postgresql://catalogo_prod:<senha>@catalogo-db:5432/catalogo_producao" \
+  catalogo-migracao
+docker run -d --name catalogo-api --restart unless-stopped --network catalogo \
+  -e DATABASE_URL="postgresql://catalogo_prod:<senha>@catalogo-db:5432/catalogo_producao" \
+  -p 127.0.0.1:3000:3000 catalogo-api
+```
+
+A página web entra no Compose quando tiver a própria imagem.
 
 ## Como o projeto é organizado
 
@@ -122,6 +158,6 @@ A execução completa (banco, API e página com um comando) será documentada aq
 | Alteração | Descrição | Data |
 | --- | --- | --- |
 | Banco de dados | Schema Prisma do catálogo conforme o MER (recursos, temas ligados aos ODS, formatos e licenças), com busca textual em português sem acento, regras de integridade no próprio banco e seed idempotente com 20 recursos reais | 02/12/2026 |
-| Execução com Docker | PostgreSQL 18 pelo Docker Compose ou só pela Docker CLI, com os bancos de desenvolvimento e de produção isolados por usuário e a porta restrita à máquina local | 02/12/2026 |
+| Execução com Docker | PostgreSQL 18 pelo Docker Compose ou só pela Docker CLI, com os bancos de desenvolvimento e de produção isolados por usuário e a porta restrita à máquina local. Imagem da API em três etapas: `docker compose up -d` sobe o banco, aplica migrations e seed e sobe a API com o Swagger | 02/12/2026 |
 | API do catálogo | Base da `catalogo-api` em NestJS: prefixo `/api/v1`, validação global, erros no formato Problem Details (RFC 9457), documentação Swagger em `/docs` e testes unitários e e2e. Listagem `GET /api/v1/recursos` com filtros por tema e formato, paginação e títulos em ordem alfabética do português; detalhe `GET /api/v1/recursos/{slug}` com 404 padrão; busca por palavra-chave (`q`) em português, sem acento e por relevância | 02/12/2026 |
 | Infraestrutura do monorepo | Monorepo com npm workspaces e README geral; ambientes de desenvolvimento (`develop`) e produção (`main`), com template de issue GMUD para registrar cada subida | 02/12/2026 |
