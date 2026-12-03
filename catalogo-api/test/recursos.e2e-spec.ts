@@ -137,7 +137,7 @@ describe('GET /api/v1/recursos (e2e)', () => {
     const resposta = await request(app.getHttpServer()).get('/docs/json').expect(200);
     const operacao = resposta.body.paths['/api/v1/recursos'].get;
 
-    expect(operacao.parameters.map((p: { name: string }) => p.name).sort()).toEqual(['formato', 'limit', 'page', 'tema']);
+    expect(operacao.parameters.map((p: { name: string }) => p.name).sort()).toEqual(['formato', 'limit', 'page', 'q', 'tema']);
     expect(Object.keys(operacao.responses)).toEqual(expect.arrayContaining(['200', '400', '500']));
     expect(operacao.parameters.find((p: { name: string }) => p.name === 'tema').schema).toMatchObject({
       maxLength: 60,
@@ -194,5 +194,115 @@ describe('GET /api/v1/recursos/:slug (e2e)', () => {
 
     expect(Object.keys(operacao.responses).sort()).toEqual(['200', '400', '404', '500']);
     expect(operacao.responses['404'].content['application/problem+json'].example.status).toBe(404);
+  });
+});
+
+describe('GET /api/v1/recursos?q= (e2e)', () => {
+  let app: INestApplication;
+  const buscar = (query: Record<string, string | string[]>) =>
+    request(app.getHttpServer()).get('/api/v1/recursos').query(query);
+  const slugs = (resposta: request.Response) => (resposta.body.data as ItemListado[]).map((r) => r.slug);
+
+  beforeAll(async () => {
+    const modulo = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    app = configurarApp(modulo.createNestApplication());
+    await app.init();
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it('"agua" encontra "Água", com o termo no título antes do termo só na descrição', async () => {
+    const resposta = await buscar({ q: 'agua' }).expect(200);
+
+    expect(slugs(resposta)[0]).toBe('infografico-ciclo-da-agua');
+    expect(slugs(resposta)).toEqual(expect.arrayContaining(['artigo-pegada-hidrica']));
+    expect(resposta.body.meta.total).toBe(slugs(resposta).length);
+  });
+
+  it('dá o mesmo resultado com e sem acento', async () => {
+    const semAcento = await buscar({ q: 'agua' }).expect(200);
+    const comAcento = await buscar({ q: 'ÁGUA' }).expect(200);
+
+    expect(slugs(comAcento)).toEqual(slugs(semAcento));
+  });
+
+  it('junta as variações da palavra (reciclagem e reciclar)', async () => {
+    const resposta = await buscar({ q: 'reciclagem' }).expect(200);
+
+    expect(slugs(resposta)).toEqual(
+      expect.arrayContaining(['artigo-reciclagem', 'video-viagem-de-kemi-lixo-urbano']),
+    );
+  });
+
+  it('combina a busca com os filtros e a paginação', async () => {
+    const todos = await buscar({ q: 'sustentavel', limit: '50' }).expect(200);
+    const livros = await buscar({ q: 'sustentavel', formato: 'livro', limit: '50' }).expect(200);
+    const primeira = await buscar({ q: 'sustentavel', limit: '2' }).expect(200);
+    const segunda = await buscar({ q: 'sustentavel', limit: '2', page: '2' }).expect(200);
+
+    expect(slugs(livros).length).toBeGreaterThan(0);
+    expect(slugs(livros).every((s) => s.startsWith('livro-'))).toBe(true);
+    expect(slugs(todos)).toEqual(expect.arrayContaining(slugs(livros)));
+    expect([...slugs(primeira), ...slugs(segunda)]).toEqual(slugs(todos).slice(0, 4));
+    expect(primeira.body.meta).toMatchObject({ total: todos.body.meta.total, limit: 2 });
+  });
+
+  it('combina a busca com o filtro de tema', async () => {
+    const resposta = await buscar({ q: 'agua', tema: 'biodiversidade', limit: '50' }).expect(200);
+
+    expect(resposta.body.data.length).toBeGreaterThan(0);
+    for (const item of resposta.body.data as ItemListado[]) {
+      expect(item.temas.map((t) => t.slug)).toContain('biodiversidade');
+    }
+  });
+
+  it('responde lista vazia para termo sem resultado ou só com palavras vazias', async () => {
+    for (const q of ['astronauta', 'de a o']) {
+      const resposta = await buscar({ q }).expect(200);
+      expect(resposta.body).toEqual({ data: [], meta: { page: 1, limit: 12, total: 0, totalPages: 0 } });
+    }
+  });
+
+  it('trata o termo como texto, nunca como SQL', async () => {
+    const resposta = await buscar({ q: "agua'; DROP TABLE recurso; --" }).expect(200);
+    const todos = await buscar({}).expect(200);
+
+    expect(resposta.body.data).toEqual([]);
+    expect(todos.body.meta.total).toBe(RECURSOS.length);
+  });
+
+  it('q vazio ou só com espaços lista tudo, em ordem de título', async () => {
+    const resposta = await buscar({ q: '   ', limit: '50' }).expect(200);
+    const semBusca = await buscar({ limit: '50' }).expect(200);
+
+    expect(slugs(resposta)).toEqual(slugs(semBusca));
+  });
+
+  it.each([
+    ['tema', 'agua'],
+    ['tema', 'clima'],
+    ['formato', 'livro'],
+    ['formato', 'dados'],
+  ])('aplica o filtro %s=%s do mesmo jeito com e sem busca', async (filtro, valor) => {
+    const termoAmplo = 'sustentavel or agua or clima or energia or reciclagem or alimentos or cidade';
+    const todosPorBusca = await buscar({ q: termoAmplo, limit: '50' }).expect(200);
+    const alcance = new Set(slugs(todosPorBusca));
+    const semBusca = await buscar({ [filtro]: valor, limit: '50' }).expect(200);
+    const comBusca = await buscar({ q: termoAmplo, [filtro]: valor, limit: '50' }).expect(200);
+
+    expect(slugs(comBusca).length).toBeGreaterThan(0);
+    expect(slugs(comBusca).sort()).toEqual(slugs(semBusca).filter((s) => alcance.has(s)).sort());
+  });
+
+  it('responde 400 para termo longo demais ou repetido', async () => {
+    const longo = await buscar({ q: 'a'.repeat(101) }).expect(400);
+    const repetido = await buscar({ q: ['agua', 'clima'] }).expect(400);
+    const byteNulo = await buscar({ q: 'agua ' }).expect(400);
+
+    expect(longo.body.erros).toEqual([{ campo: 'q', mensagens: ['q deve ter no máximo 100 caracteres.'] }]);
+    expect(repetido.body.erros).toEqual([{ campo: 'q', mensagens: ['q deve ser informado uma única vez.'] }]);
+    expect(byteNulo.body.erros).toEqual([{ campo: 'q', mensagens: ['q não pode ter caracteres de controle.'] }]);
   });
 });

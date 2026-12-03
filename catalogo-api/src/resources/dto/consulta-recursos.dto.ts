@@ -6,12 +6,31 @@ import { SLUG } from '../../common/validation/slug.js';
 export const LIMITE_PADRAO = 12;
 export const LIMITE_MAXIMO = 50;
 export const PAGINA_MAXIMA = 10_000;
+export const BUSCA_MAXIMA = 100;
 
 const vazioComoAusente = ({ value }: { value: unknown }) => (value === '' ? undefined : value);
+const textoAparado = ({ value }: { value: unknown }) =>
+  typeof value === 'string' ? value.trim() || undefined : value;
 const inteiroDaQuery = ({ value }: { value: unknown }) =>
   typeof value === 'string' && /^\d{1,6}$/.test(value) ? Number(value) : value;
 
 export class ConsultaRecursosDto {
+  @ApiPropertyOptional({
+    type: String,
+    description:
+      'Palavras-chave buscadas no título e na descrição, em português e sem diferença de acento. ' +
+      'Aceita frase entre aspas, "or" e "-" para excluir. Palavras vazias ("de", "a") são ignoradas; ' +
+      'uma busca só com elas não retorna nada. Com busca, os mais relevantes vêm primeiro.',
+    example: 'agua',
+    maxLength: BUSCA_MAXIMA,
+  })
+  @Transform(textoAparado)
+  @IsOptional()
+  @Matches(/^\P{Cc}*$/u, { message: 'q não pode ter caracteres de controle.' })
+  @MaxLength(BUSCA_MAXIMA, { message: `q deve ter no máximo ${BUSCA_MAXIMA} caracteres.` })
+  @IsString({ message: 'q deve ser informado uma única vez.' })
+  q?: string;
+
   @ApiPropertyOptional({
     type: String,
     description: 'Slug do tema (ex.: agua, clima, energia). Vazio equivale a não filtrar.',
