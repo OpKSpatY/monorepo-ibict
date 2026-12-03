@@ -45,9 +45,20 @@ A porta pode ser trocada pela variável `PORT`.
 ```bash
 npm test -w catalogo-api            # testes unitários
 npm run test:e2e -w catalogo-api    # testes e2e (sobem a aplicação; só rodam em catalogo_desenvolvimento)
+npm run test:cov -w catalogo-api    # unitários e e2e juntos, com cobertura (relatório em coverage/)
 npm run lint -w catalogo-api
 npm run build -w catalogo-api
 ```
+
+| Suíte | Onde | O que cobre |
+| --- | --- | --- |
+| Unitários | `src/**/*.spec.ts`, `prisma/seed/dados.spec.ts` | Serviço de recursos com o Prisma simulado (filtros, paginação, busca, recurso inexistente, ordem por relevância), validação da consulta (limites, slug, parâmetro repetido ou desconhecido), formato Problem Details e dados do seed |
+| e2e da API | `test/app.e2e-spec.ts`, `test/recursos.e2e-spec.ts` | As rotas de verdade, com Supertest: saúde, listagem com filtros e paginação, busca ("agua" encontra "Água"), detalhe, 400, 404, cabeçalhos de segurança e o documento do Swagger |
+| e2e do banco | `test/banco.e2e-spec.ts`, `test/seed.e2e-spec.ts` | Busca textual, pesos, checagens, ordem dos títulos em português e idempotência do seed |
+
+Os testes e2e usam o `catalogo_desenvolvimento` com o seed aplicado e não deixam rastro: os do banco rodam em transação desfeita, os da API só leem. Antes de rodar, o setup confere o nome do banco e para se não for o de desenvolvimento.
+
+A cobertura mede o código da API e do seed (sem o cliente gerado pelo Prisma) e falha abaixo de 95% de linhas, instruções e funções ou de 85% de ramos. Em 02/12/2026: 99,5% das linhas, 100% das funções e 89,5% dos ramos; os ramos que faltam são, na maior parte, metadados que o TypeScript gera para os decorators.
 
 ## Banco de dados
 
@@ -174,12 +185,14 @@ src/
 ├── main.ts                  # sobe a aplicação
 ├── configurar-app.ts        # prefixo, validação, filtro de erros e Swagger (usado também pelos testes e2e)
 ├── app.module.ts            # módulo raiz
-├── banco/                   # PrismaService e módulo global de acesso ao banco
+├── database/                # PrismaService e módulo global de acesso ao banco
 ├── generated/prisma/        # cliente gerado pelo Prisma (fora do Git)
-├── comum/
-│   ├── problemas/           # formato Problem Details e filtro global de exceções
-│   └── validacao/           # pipe global de validação e erros por campo
-└── saude/                   # rota de saúde
+├── common/
+│   ├── pagination/          # cálculo do deslocamento e do meta da paginação
+│   ├── problems/            # formato Problem Details, filtro global de exceções e exemplos de erro no Swagger
+│   └── validation/          # pipe global de validação, erros por campo e regra de slug
+├── resources/               # rotas de recursos: listagem, busca e detalhe (controller, serviço e DTOs)
+└── health/                  # rota de saúde
 prisma/                      # schema, migrations e seed (dados em seed/dados.ts)
 test/                        # testes e2e
 ```

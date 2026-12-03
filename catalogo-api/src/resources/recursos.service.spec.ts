@@ -157,4 +157,14 @@ describe('RecursosService.listar com busca', () => {
     expect(pagina.meta).toEqual({ page: 1, limit: 12, total: 2, totalPages: 1 });
     expect(prisma.recurso.count).not.toHaveBeenCalled();
   });
+
+  it('ignora um id que sumiu entre a busca e a leitura dos dados', async () => {
+    const { prisma, service } = criarPrisma();
+    prisma.$queryRaw.mockResolvedValueOnce([{ total: 2 }]).mockResolvedValueOnce([{ id: 99 }, { id: 7 }]);
+    prisma.recurso.findMany.mockResolvedValue([recursoDoBanco]);
+
+    const pagina = await service.listar(consulta({ q: 'agua' }));
+
+    expect(pagina.data.map((r) => r.id)).toEqual([7]);
+  });
 });

@@ -1,6 +1,7 @@
 import {
   HttpException,
   HttpStatus,
+  Logger,
   NotFoundException,
   type ArgumentsHost,
 } from '@nestjs/common';
@@ -53,6 +54,13 @@ describe('montarProblema', () => {
     expect(problema.detail).toBe('A rota GET /api/v1/x não existe.');
   });
 
+  it('usa a mensagem da exceção quando a resposta não traz message', () => {
+    const problema = montarProblema(new HttpException({ codigo: 'X' }, 409), '/x');
+
+    expect(problema.status).toBe(409);
+    expect(problema.detail).toBe('Http Exception');
+  });
+
   it('junta mensagens em lista de uma HttpException', () => {
     const problema = montarProblema(new HttpException({ message: ['a', 'b'] }, 400), '/x');
 
@@ -61,17 +69,22 @@ describe('montarProblema', () => {
 });
 
 describe('FiltroProblemas', () => {
-  it('responde com application/problem+json e o status do problema', () => {
+  const resposta = {};
+  const host = {
+    switchToHttp: () => ({ getRequest: () => ({}), getResponse: () => resposta }),
+  } as unknown as ArgumentsHost;
+
+  function criarFiltro() {
     const adapter = {
       getRequestUrl: vi.fn().mockReturnValue('/api/v1/nada'),
       setHeader: vi.fn(),
       reply: vi.fn(),
     };
-    const filtro = new FiltroProblemas({ httpAdapter: adapter } as unknown as HttpAdapterHost);
-    const resposta = {};
-    const host = {
-      switchToHttp: () => ({ getRequest: () => ({}), getResponse: () => resposta }),
-    } as unknown as ArgumentsHost;
+    return { adapter, filtro: new FiltroProblemas({ httpAdapter: adapter } as unknown as HttpAdapterHost) };
+  }
+
+  it('responde com application/problem+json e o status do problema', () => {
+    const { adapter, filtro } = criarFiltro();
 
     filtro.catch(new NotFoundException('Rota não encontrada.'), host);
 
@@ -81,5 +94,17 @@ describe('FiltroProblemas', () => {
       expect.objectContaining({ status: 404, instance: '/api/v1/nada' }),
       404,
     );
+  });
+
+  it('registra no log a causa de um erro 500, sem enviá-la na resposta', () => {
+    const { adapter, filtro } = criarFiltro();
+    const log = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+
+    filtro.catch('falha sem Error', host);
+
+    expect(log).toHaveBeenCalledWith('falha sem Error');
+    expect(adapter.reply).toHaveBeenCalledWith(resposta, expect.objectContaining({ status: 500 }), 500);
+    expect(JSON.stringify(adapter.reply.mock.calls[0][1])).not.toContain('falha sem Error');
+    log.mockRestore();
   });
 });
