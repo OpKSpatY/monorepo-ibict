@@ -2,7 +2,7 @@ import { NotFoundException } from '@nestjs/common';
 import type { PrismaService } from '../database/prisma.service.js';
 import { ErroDeValidacao } from '../common/problems/erro-de-validacao.js';
 import type { ConsultaRecursosDto } from './dto/consulta-recursos.dto.js';
-import { filtroDaConsulta, paraRecursoDto, RecursosService } from './recursos.service.js';
+import { condicoesDaBusca, filtroDaConsulta, origemDaBusca, paraRecursoDto, RecursosService } from './recursos.service.js';
 
 const recursoDoBanco = {
   id: 7,
@@ -28,6 +28,7 @@ function criarPrisma(
       findMany: vi.fn().mockResolvedValue([recursoDoBanco]),
       findUnique: vi.fn().mockResolvedValue(recursoExiste ? recursoDoBanco : null),
     },
+    $queryRaw: vi.fn(),
     tema: { findUnique: vi.fn().mockResolvedValue(temaExiste ? { id: 1 } : null) },
     formato: { findUnique: vi.fn().mockResolvedValue(formatoExiste ? { id: 1 } : null) },
   };
@@ -126,5 +127,34 @@ describe('RecursosService.buscarPorSlug', () => {
 
     expect(erro).toBeInstanceOf(NotFoundException);
     expect((erro as NotFoundException).message).toBe('O recurso "nao-existe" não existe.');
+  });
+});
+
+describe('condicoesDaBusca', () => {
+  it('passa o termo e os filtros como parâmetros, nunca no texto do SQL', () => {
+    const origem = origemDaBusca("agua'; --");
+    const condicoes = condicoesDaBusca(consulta({ tema: 'agua', formato: 'video' }));
+
+    expect(origem.sql + condicoes.sql).not.toContain('agua');
+    expect([...origem.values, ...condicoes.values]).toEqual(expect.arrayContaining(["agua'; --", 'video', 'agua']));
+  });
+
+  it('sem filtros, usa só a condição da busca', () => {
+    expect(condicoesDaBusca(consulta()).values).toEqual([]);
+  });
+});
+
+describe('RecursosService.listar com busca', () => {
+  it('mantém a ordem de relevância vinda do banco', async () => {
+    const { prisma, service } = criarPrisma();
+    const outro = { ...recursoDoBanco, id: 3, slug: 'outro' };
+    prisma.$queryRaw.mockResolvedValueOnce([{ total: 2 }]).mockResolvedValueOnce([{ id: 3 }, { id: 7 }]);
+    prisma.recurso.findMany.mockResolvedValue([recursoDoBanco, outro]);
+
+    const pagina = await service.listar(consulta({ q: 'agua' }));
+
+    expect(pagina.data.map((r) => r.slug)).toEqual(['outro', 'simulacao-efeito-estufa']);
+    expect(pagina.meta).toEqual({ page: 1, limit: 12, total: 2, totalPages: 1 });
+    expect(prisma.recurso.count).not.toHaveBeenCalled();
   });
 });

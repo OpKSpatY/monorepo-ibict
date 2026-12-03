@@ -13,8 +13,11 @@ export class RecursosController {
 
   @Get()
   @ApiOperation({
-    summary: 'Lista os recursos, com filtros por tema e formato e paginação',
-    description: 'Ordena por título. Uma página além da última responde 200 com a lista vazia.',
+    summary: 'Lista e busca os recursos, com filtros por tema e formato e paginação',
+    description:
+      'Sem `q`, ordena por título. Com `q`, busca as palavras no título e na descrição (português, sem acento) ' +
+      'e ordena pela relevância: termo no título pesa mais que na descrição. Os filtros e a paginação valem nos dois casos. ' +
+      'Uma página além da última responde 200 com a lista vazia.',
   })
   @ApiOkResponse({ description: 'Página de recursos.', type: PaginaRecursosDto })
   @ApiRespostaProblema('Parâmetro inválido, desconhecido ou tema e formato inexistentes', {

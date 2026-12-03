@@ -84,15 +84,15 @@ Os dados ficam em `prisma/seed/dados.ts` e são gravados por `upsert` em chaves 
 | Método | Rota | Descrição |
 | --- | --- | --- |
 | GET | `/api/v1/saude` | Verifica se a API está no ar |
-| GET | `/api/v1/recursos` | Lista os recursos, com filtros por tema e formato e paginação |
+| GET | `/api/v1/recursos` | Lista e busca os recursos, com filtros por tema e formato e paginação |
 | GET | `/api/v1/recursos/{slug}` | Mostra o detalhe de um recurso |
-
-A busca por palavra-chave entra na próxima entrega. A documentação interativa, com exemplos, fica em `/docs`.
+ A documentação interativa, com exemplos, fica em `/docs`.
 
 ### Listagem de recursos
 
 | Parâmetro | Padrão | Regra |
 | --- | --- | --- |
+| `q` | (nenhum) | Palavras-chave, até 100 caracteres; vazio é o mesmo que não buscar |
 | `tema` | (nenhum) | Slug de um tema existente (ex.: `agua`, `clima`); vazio é o mesmo que não filtrar |
 | `formato` | (nenhum) | Slug de um formato existente (ex.: `video`, `dados`); vazio é o mesmo que não filtrar |
 | `page` | `1` | Inteiro de 1 a 10000, só dígitos |
@@ -130,6 +130,15 @@ curl "http://localhost:3000/api/v1/recursos?tema=clima&formato=simulacao&limit=2
   ],
   "meta": { "page": 1, "limit": 2, "total": 1, "totalPages": 1 }
 }
+```
+
+### Busca por palavra-chave
+
+O parâmetro `q` busca no título e na descrição, em português e sem diferença de acento: `agua` encontra "Água", e `reciclagem` encontra também "reciclar". Aceita frase entre aspas, `or` e `-` para excluir uma palavra. Com `q`, os resultados vêm por relevância (termo no título pesa mais que termo só na descrição) e, no empate, por título. A busca combina com `tema`, `formato` e a paginação.
+
+```bash
+curl "http://localhost:3000/api/v1/recursos?q=agua"
+curl "http://localhost:3000/api/v1/recursos?q=sustentavel&formato=livro&limit=5"
 ```
 
 ### Detalhe de um recurso
