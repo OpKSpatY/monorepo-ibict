@@ -63,6 +63,7 @@ O schema fica em `prisma/schema.prisma` e as migrations em `prisma/migrations`, 
 
 - **Busca textual:** a coluna `recurso.busca` é gerada pelo próprio banco a partir do título (peso maior) e da descrição, em português e sem acentos (configuração `portugues_sem_acento`, com a extensão `unaccent`). Um índice GIN atende a busca.
 - **Regras no banco:** idade mínima não negativa, idade máxima maior ou igual à mínima, link só com `http://` ou `https://`, idioma em código BCP 47, e formato, licença ou tema em uso não podem ser apagados.
+- **Ordenação:** a coluna `titulo` usa a collation ICU `pt-BR-x-icu`, para que acentos e maiúsculas não mandem um título para o fim da lista; o índice `(titulo, id)` atende a listagem.
 
 | Comando | Uso |
 | --- | --- |
@@ -83,8 +84,52 @@ Os dados ficam em `prisma/seed/dados.ts` e são gravados por `upsert` em chaves 
 | Método | Rota | Descrição |
 | --- | --- | --- |
 | GET | `/api/v1/saude` | Verifica se a API está no ar |
+| GET | `/api/v1/recursos` | Lista os recursos, com filtros por tema e formato e paginação |
 
-As rotas do catálogo (listagem, detalhe e busca) entram nas próximas entregas.
+O detalhe de um recurso e a busca por palavra-chave entram nas próximas entregas. A documentação interativa, com exemplos, fica em `/docs`.
+
+### Listagem de recursos
+
+| Parâmetro | Padrão | Regra |
+| --- | --- | --- |
+| `tema` | (nenhum) | Slug de um tema existente (ex.: `agua`, `clima`); vazio é o mesmo que não filtrar |
+| `formato` | (nenhum) | Slug de um formato existente (ex.: `video`, `dados`); vazio é o mesmo que não filtrar |
+| `page` | `1` | Inteiro de 1 a 10000, só dígitos |
+| `limit` | `12` | Inteiro de 1 a 50, só dígitos |
+
+Os recursos vêm ordenados por título, na ordem alfabética do português (acentos e maiúsculas não mudam a posição). Uma página além da última responde 200 com `data` vazio. Parâmetro fora da regra, repetido ou desconhecido, e tema ou formato que não existem respondem 400.
+
+```bash
+curl "http://localhost:3000/api/v1/recursos?tema=clima&formato=simulacao&limit=2"
+```
+
+```json
+{
+  "data": [
+    {
+      "id": 13,
+      "slug": "simulacao-efeito-estufa",
+      "titulo": "Efeito Estufa",
+      "descricao": "Simulação interativa do PhET (Universidade do Colorado) em que se muda a quantidade de gases de efeito estufa e se observa a temperatura do planeta, a luz do Sol e a radiação infravermelha.",
+      "formato": { "slug": "simulacao", "nome": "Simulação interativa" },
+      "temas": [
+        { "slug": "clima", "nome": "Clima" },
+        { "slug": "energia", "nome": "Energia" }
+      ],
+      "idadeMinima": 11,
+      "idadeMaxima": 17,
+      "link": "https://phet.colorado.edu/pt_BR/simulations/greenhouse-effect",
+      "idioma": "pt-BR",
+      "licenca": {
+        "codigo": "CC-BY-NC-4.0",
+        "nome": "Creative Commons Atribuição-NãoComercial 4.0 Internacional",
+        "url": "https://creativecommons.org/licenses/by-nc/4.0/deed.pt-br"
+      }
+    }
+  ],
+  "meta": { "page": 1, "limit": 2, "total": 1, "totalPages": 1 }
+}
+```
 
 ## Erros
 

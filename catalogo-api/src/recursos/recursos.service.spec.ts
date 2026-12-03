@@ -1,0 +1,101 @@
+import type { PrismaService } from '../banco/prisma.service.js';
+import { ErroDeValidacao } from '../comum/problemas/erro-de-validacao.js';
+import type { ConsultaRecursosDto } from './dto/consulta-recursos.dto.js';
+import { filtroDaConsulta, paraRecursoDto, RecursosService } from './recursos.service.js';
+
+const recursoDoBanco = {
+  id: 7,
+  slug: 'simulacao-efeito-estufa',
+  titulo: 'Efeito Estufa',
+  descricao: 'Simulação do PhET.',
+  idadeMinima: 11,
+  idadeMaxima: 17,
+  link: 'https://phet.colorado.edu/pt_BR/simulations/greenhouse-effect',
+  idioma: 'pt-BR',
+  formato: { slug: 'simulacao', nome: 'Simulação interativa' },
+  licenca: { codigo: 'CC-BY-NC-4.0', nome: 'CC BY-NC 4.0', url: null },
+  temas: [{ tema: { slug: 'clima', nome: 'Clima' } }, { tema: { slug: 'energia', nome: 'Energia' } }],
+};
+
+function criarPrisma(opcoes: { total?: number; temaExiste?: boolean; formatoExiste?: boolean } = {}) {
+  const { total = 1, temaExiste = true, formatoExiste = true } = opcoes;
+  const prisma = {
+    recurso: { count: vi.fn().mockResolvedValue(total), findMany: vi.fn().mockResolvedValue([recursoDoBanco]) },
+    tema: { findUnique: vi.fn().mockResolvedValue(temaExiste ? { id: 1 } : null) },
+    formato: { findUnique: vi.fn().mockResolvedValue(formatoExiste ? { id: 1 } : null) },
+  };
+  return { prisma, service: new RecursosService(prisma as unknown as PrismaService) };
+}
+
+const consulta = (parcial: Partial<ConsultaRecursosDto> = {}): ConsultaRecursosDto => ({ page: 1, limit: 12, ...parcial });
+
+describe('paraRecursoDto', () => {
+  it('achata os temas do recurso', () => {
+    expect(paraRecursoDto(recursoDoBanco).temas).toEqual([
+      { slug: 'clima', nome: 'Clima' },
+      { slug: 'energia', nome: 'Energia' },
+    ]);
+  });
+});
+
+describe('filtroDaConsulta', () => {
+  it('não filtra quando não há tema nem formato', () => {
+    expect(filtroDaConsulta(consulta())).toEqual({});
+  });
+
+  it('combina tema e formato', () => {
+    expect(filtroDaConsulta(consulta({ tema: 'agua', formato: 'video' }))).toEqual({
+      formato: { slug: 'video' },
+      temas: { some: { tema: { slug: 'agua' } } },
+    });
+  });
+});
+
+describe('RecursosService.listar', () => {
+  it('devolve a página com os metadados de paginação', async () => {
+    const { service } = criarPrisma({ total: 25 });
+
+    const pagina = await service.listar(consulta({ page: 2, limit: 10 }));
+
+    expect(pagina.meta).toEqual({ page: 2, limit: 10, total: 25, totalPages: 3 });
+    expect(pagina.data[0].slug).toBe('simulacao-efeito-estufa');
+  });
+
+  it('pula as páginas anteriores, limita e ordena por título', async () => {
+    const { prisma, service } = criarPrisma();
+
+    await service.listar(consulta({ page: 3, limit: 5, tema: 'agua' }));
+
+    expect(prisma.recurso.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { temas: { some: { tema: { slug: 'agua' } } } },
+        orderBy: [{ titulo: 'asc' }, { id: 'asc' }],
+        skip: 10,
+        take: 5,
+      }),
+    );
+    expect(prisma.recurso.count).toHaveBeenCalledWith({ where: { temas: { some: { tema: { slug: 'agua' } } } } });
+  });
+
+  it('não consulta os vocabulários sem filtro', async () => {
+    const { prisma, service } = criarPrisma();
+
+    await service.listar(consulta());
+
+    expect(prisma.tema.findUnique).not.toHaveBeenCalled();
+    expect(prisma.formato.findUnique).not.toHaveBeenCalled();
+  });
+
+  it('recusa tema e formato inexistentes, com um erro por campo', async () => {
+    const { prisma, service } = criarPrisma({ temaExiste: false, formatoExiste: false });
+
+    const erro = await service.listar(consulta({ tema: 'oceano', formato: 'podcast' })).catch((e: unknown) => e);
+
+    expect(erro).toBeInstanceOf(ErroDeValidacao);
+    expect((erro as ErroDeValidacao).erros).toEqual([
+      { campo: 'tema', mensagens: ['O tema "oceano" não existe.'] },
+      { campo: 'formato', mensagens: ['O formato "podcast" não existe.'] },
+    ]);
+    expect(prisma.recurso.findMany).not.toHaveBeenCalled();
+  });
+});
