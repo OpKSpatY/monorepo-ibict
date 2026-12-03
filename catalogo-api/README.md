@@ -28,6 +28,7 @@ Na raiz do monorepo:
 ```bash
 npm ci                              # instala as dependências e gera o cliente do Prisma
 npm run db:deploy -w catalogo-api   # aplica as migrations no banco da DATABASE_URL
+npm run db:seed -w catalogo-api     # carrega o catálogo de exemplo (pode rodar de novo sem duplicar)
 npm run start:dev -w catalogo-api   # sobe a API com recarga automática
 ```
 
@@ -67,6 +68,15 @@ O schema fica em `prisma/schema.prisma` e as migrations em `prisma/migrations`, 
 | --- | --- |
 | `npm run db:migrate -w catalogo-api` | Desenvolvimento: cria e aplica uma migration a partir do schema |
 | `npm run db:deploy -w catalogo-api` | Aplica as migrations pendentes, sem criar novas (o que a produção usa) |
+| `npm run db:seed -w catalogo-api` | Carrega ou atualiza o catálogo de exemplo |
+
+### Catálogo de exemplo (seed)
+
+Os dados ficam em `prisma/seed/dados.ts` e são gravados por `upsert` em chaves estáveis (slug, código, número do ODS): rodar o seed de novo atualiza os registros sem duplicar.
+
+- 18 recursos reais, de PhET, Wikipédia, USGS, Our World in Data, Idec, Embrapa, ONU Brasil e MEC, com link e licença conferidos na página de cada um.
+- 8 temas ligados aos ODS, 7 formatos (artigo, dados, infográfico, jogo, livro, simulação e vídeo) e 7 licenças.
+- Todo tema, formato e licença tem pelo menos um recurso, para que nenhum filtro fique vazio.
 
 ## Rotas
 
@@ -107,7 +117,7 @@ src/
 │   ├── problemas/           # formato Problem Details e filtro global de exceções
 │   └── validacao/           # pipe global de validação e erros por campo
 └── saude/                   # rota de saúde
-prisma/                      # schema e migrations
+prisma/                      # schema, migrations e seed (dados em seed/dados.ts)
 test/                        # testes e2e
 ```
 
