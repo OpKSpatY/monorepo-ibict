@@ -37,7 +37,7 @@ monorepo-ibict/
 ├── catalogo-api/        # backend (NestJS); veja catalogo-api/README.md
 ├── catalogo-web/        # frontend (Angular); veja catalogo-web/README.md
 ├── docker/              # scripts de inicialização do PostgreSQL
-├── docker-compose.yml   # serviços: banco, migração e API
+├── docker-compose.yml   # serviços: banco, migração, API e página
 ├── .env.example         # variáveis do Compose, com valores fictícios
 ├── .github/             # templates de issue (GMUD) e logo (assets/)
 ├── package.json         # npm workspaces
@@ -66,12 +66,13 @@ Só precisa do Docker. Na raiz do monorepo:
 
 ```bash
 cp .env.example .env    # troque as senhas (sem @ : / ? # nas senhas, porque elas entram na URL do banco)
-docker compose up -d    # sobe o banco, aplica migrations e seed no catalogo_producao e sobe a API
-docker compose ps       # db e api como healthy; migracao como Exited (0)
+docker compose up -d    # sobe o banco, aplica migrations e seed no catalogo_producao e sobe a API e a página
+docker compose ps       # db, api e web como healthy; migracao como Exited (0)
 ```
 
 | Endereço | O que é |
 | --- | --- |
+| http://localhost:8080 | Página do catálogo (porta em `WEB_PORT`, padrão 8080) |
 | http://localhost:3000/api/v1/recursos | API (porta em `API_PORT`, padrão 3000) |
 | http://localhost:3000/docs | Documentação interativa (Swagger UI) |
 
@@ -84,6 +85,7 @@ docker compose up -d db                              # só o banco
 docker compose run --rm migracao npm run db:deploy   # só as migrations
 docker compose run --rm migracao npm run db:seed     # só o seed
 docker compose up -d --no-deps api                   # só a API, sem rodar migrations nem seed
+docker compose up -d --no-deps web                   # só a página, com a API já no ar
 ```
 
 O `--no-deps` sobe a API sem esperar o banco nem rodar o serviço `migracao`, então use-o quando o banco já estiver no ar com as migrations aplicadas (por exemplo, para reiniciar só a API depois de um `--build`). Para usar a imagem da API com outro banco, sem o Compose, passe a `DATABASE_URL`; um PostgreSQL da própria máquina é acessível dentro do container por `host.docker.internal` (no Linux, acrescente `--add-host=host.docker.internal:host-gateway` ao `docker run`):
@@ -164,8 +166,6 @@ docker run -d --name catalogo-api --restart unless-stopped --network catalogo \
   -p 127.0.0.1:3000:3000 catalogo-api
 ```
 
-A página web entra no Compose quando tiver a própria imagem.
-
 ## Como o projeto é organizado
 
 - **Metodologia:** RAD, com iterações curtas que entregam algo executável e são incrementadas aos poucos.
@@ -179,6 +179,6 @@ A página web entra no Compose quando tiver a própria imagem.
 | --- | --- | --- |
 | Página do catálogo | Base da `catalogo-web` em Angular 22 com Tailwind CSS e Angular CDK: tokens do protótipo, casca acessível (pular para o conteúdo, cabeçalho, rodapé, áreas seguras), título por rota e client único da API pela mesma origem (proxy), com testes | 03/12/2026 |
 | Banco de dados | Schema Prisma do catálogo conforme o MER (recursos, temas ligados aos ODS, formatos e licenças), com busca textual em português sem acento, regras de integridade no próprio banco e seed idempotente com 20 recursos reais | 02/12/2026 |
-| Execução com Docker | PostgreSQL 18 pelo Docker Compose ou só pela Docker CLI, com os bancos de desenvolvimento e de produção isolados por usuário e a porta restrita à máquina local. Imagem da API em três etapas: `docker compose up -d` sobe o banco, aplica migrations e seed e sobe a API com o Swagger | 02/12/2026 |
+| Execução com Docker | PostgreSQL 18 pelo Docker Compose ou só pela Docker CLI, com os bancos de desenvolvimento e de produção isolados por usuário e a porta restrita à máquina local. Imagem da API em três etapas e imagem da página servida por nginx sem privilégio: `docker compose up -d` sobe o banco, aplica migrations e seed e sobe a API com o Swagger e a página | 03/12/2026 |
 | API do catálogo | Base da `catalogo-api` em NestJS: prefixo `/api/v1`, validação global, erros no formato Problem Details (RFC 9457), documentação Swagger em `/docs` e testes unitários e e2e. Listagem `GET /api/v1/recursos` com filtros por tema e formato, paginação e títulos em ordem alfabética do português; detalhe `GET /api/v1/recursos/{slug}` com 404 padrão; busca por palavra-chave (`q`) em português, sem acento e por relevância; temas e formatos (`GET /api/v1/temas` e `/formatos`) para os filtros da página | 03/12/2026 |
 | Infraestrutura do monorepo | Monorepo com npm workspaces e README geral; ambientes de desenvolvimento (`develop`) e produção (`main`), com template de issue GMUD para registrar cada subida | 02/12/2026 |

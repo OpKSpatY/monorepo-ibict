@@ -15,6 +15,8 @@ Requisitos: Node.js 22.22.3 ou mais recente (veja o `.nvmrc` da raiz) e npm 11.
 
 Em desenvolvimento, as chamadas a `/api` são encaminhadas para a API em `http://localhost:3000` (`proxy.conf.json`).
 
+Para ver a página como em produção, sem Node na máquina, rode `docker compose up -d` na raiz e abra `http://localhost:8080`.
+
 ## Scripts
 
 | Script | O que faz |

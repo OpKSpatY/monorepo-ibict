@@ -10,3 +10,4 @@
 .github
 docker
 catalogo-api/src/generated
+catalogo-web/.angular
