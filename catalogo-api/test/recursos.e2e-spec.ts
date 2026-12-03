@@ -139,6 +139,13 @@ describe('GET /api/v1/recursos (e2e)', () => {
 
     expect(operacao.parameters.map((p: { name: string }) => p.name).sort()).toEqual(['formato', 'limit', 'page', 'q', 'tema']);
     expect(Object.keys(operacao.responses)).toEqual(expect.arrayContaining(['200', '400', '500']));
+    const parametros = operacao.parameters as { name: string; schema: Record<string, unknown> }[];
+    for (const nome of ['q', 'tema', 'formato']) {
+      expect(parametros.find((p) => p.name === nome)?.schema.example, nome).toBeUndefined();
+    }
+    for (const nome of ['page', 'limit']) {
+      expect(parametros.find((p) => p.name === nome)?.schema.type, nome).toBe('integer');
+    }
     expect(operacao.parameters.find((p: { name: string }) => p.name === 'tema').schema).toMatchObject({
       maxLength: 60,
       pattern: expect.any(String),
