@@ -1,6 +1,6 @@
 {
   "name": "catalogo-api",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "API REST do catálogo de recursos educacionais sobre sustentabilidade.",
   "private": true,
   "type": "module",

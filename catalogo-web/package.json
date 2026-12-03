@@ -1,6 +1,6 @@
 {
   "name": "catalogo-web",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Página web acessível do catálogo de recursos educacionais sobre sustentabilidade.",
   "private": true,
   "scripts": {
