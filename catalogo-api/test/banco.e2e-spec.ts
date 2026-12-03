@@ -93,6 +93,16 @@ describe('Schema do banco (e2e)', () => {
     });
   });
 
+  it('grava pt-BR como idioma padrão e recusa código fora do formato BCP 47', async () => {
+    await dentroDeTransacaoDesfeita(async (tx) => {
+      const recurso = await criarRecurso(tx);
+      expect(recurso.idioma).toBe('pt-BR');
+      await expect(
+        tx.recurso.update({ where: { id: recurso.id }, data: { idioma: 'portugues' } }),
+      ).rejects.toThrow(/recurso_idioma_check/);
+    });
+  });
+
   it('associa vários temas a um recurso', async () => {
     await dentroDeTransacaoDesfeita(async (tx) => {
       const recurso = await criarRecurso(tx);
