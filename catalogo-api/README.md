@@ -28,6 +28,7 @@ Na raiz do monorepo:
 ```bash
 npm ci                              # instala as dependências e gera o cliente do Prisma
 npm run db:deploy -w catalogo-api   # aplica as migrations no banco da DATABASE_URL
+npm run db:seed -w catalogo-api     # carrega o catálogo de exemplo (pode rodar de novo sem duplicar)
 npm run start:dev -w catalogo-api   # sobe a API com recarga automática
 ```
 
@@ -54,19 +55,28 @@ O schema fica em `prisma/schema.prisma` e as migrations em `prisma/migrations`, 
 
 | Tabela | O que guarda |
 | --- | --- |
-| `recurso` | Recurso educacional: título, descrição, formato, licença, faixa etária (idade mínima e máxima), link e datas |
+| `recurso` | Recurso educacional: título, descrição, formato, licença, faixa etária (idade mínima e máxima), link, idioma (`pt-BR` ou `pt`) e datas |
 | `tema` e `recurso_tema` | Temas do catálogo; um recurso pode ter vários temas |
 | `ods` e `tema_ods` | Os 17 Objetivos de Desenvolvimento Sustentável e a ligação de cada tema aos ODS |
 | `formato` | Vocabulário controlado de formatos (vídeo, jogo, texto...) |
 | `licenca` | Licenças, com código estável (ex.: `CC-BY-4.0`) e link |
 
 - **Busca textual:** a coluna `recurso.busca` é gerada pelo próprio banco a partir do título (peso maior) e da descrição, em português e sem acentos (configuração `portugues_sem_acento`, com a extensão `unaccent`). Um índice GIN atende a busca.
-- **Regras no banco:** idade mínima não negativa, idade máxima maior ou igual à mínima, link só com `http://` ou `https://`, e formato, licença ou tema em uso não podem ser apagados.
+- **Regras no banco:** idade mínima não negativa, idade máxima maior ou igual à mínima, link só com `http://` ou `https://`, idioma em código BCP 47, e formato, licença ou tema em uso não podem ser apagados.
 
 | Comando | Uso |
 | --- | --- |
 | `npm run db:migrate -w catalogo-api` | Desenvolvimento: cria e aplica uma migration a partir do schema |
 | `npm run db:deploy -w catalogo-api` | Aplica as migrations pendentes, sem criar novas (o que a produção usa) |
+| `npm run db:seed -w catalogo-api` | Carrega ou atualiza o catálogo de exemplo |
+
+### Catálogo de exemplo (seed)
+
+Os dados ficam em `prisma/seed/dados.ts` e são gravados por `upsert` em chaves estáveis (slug, código, número do ODS): rodar o seed de novo atualiza os registros sem duplicar.
+
+- 20 recursos reais e em português (o público é juvenil e nacional), de PhET, Wikipédia, USGS, SEEG, MapBiomas, Idec, Embrapa, UNESCO, ONU Brasil e MEC, com link e licença conferidos na página de cada um.
+- 8 temas ligados aos ODS, 7 formatos (artigo, dados, infográfico, jogo, livro, simulação e vídeo) e 9 licenças.
+- Todo tema, formato e licença tem pelo menos um recurso, para que nenhum filtro fique vazio.
 
 ## Rotas
 
@@ -107,7 +117,7 @@ src/
 │   ├── problemas/           # formato Problem Details e filtro global de exceções
 │   └── validacao/           # pipe global de validação e erros por campo
 └── saude/                   # rota de saúde
-prisma/                      # schema e migrations
+prisma/                      # schema, migrations e seed (dados em seed/dados.ts)
 test/                        # testes e2e
 ```
 
