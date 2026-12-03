@@ -124,24 +124,24 @@ curl "http://localhost:3000/api/v1/recursos?tema=clima&formato=simulacao&limit=2
 {
   "data": [
     {
-      "id": 13,
+      "id": 1,
       "slug": "simulacao-efeito-estufa",
       "titulo": "Efeito Estufa",
       "descricao": "Simulação interativa do PhET (Universidade do Colorado) em que se muda a quantidade de gases de efeito estufa e se observa a temperatura do planeta, a luz do Sol e a radiação infravermelha.",
-      "formato": { "slug": "simulacao", "nome": "Simulação interativa" },
-      "temas": [
-        { "slug": "clima", "nome": "Clima" },
-        { "slug": "energia", "nome": "Energia" }
-      ],
       "idadeMinima": 11,
       "idadeMaxima": 17,
       "link": "https://phet.colorado.edu/pt_BR/simulations/greenhouse-effect",
       "idioma": "pt-BR",
+      "formato": { "slug": "simulacao", "nome": "Simulação interativa" },
       "licenca": {
         "codigo": "CC-BY-NC-4.0",
         "nome": "Creative Commons Atribuição-NãoComercial 4.0 Internacional",
         "url": "https://creativecommons.org/licenses/by-nc/4.0/deed.pt-br"
-      }
+      },
+      "temas": [
+        { "slug": "clima", "nome": "Clima" },
+        { "slug": "energia", "nome": "Energia" }
+      ]
     }
   ],
   "meta": { "page": 1, "limit": 2, "total": 1, "totalPages": 1 }
@@ -184,7 +184,7 @@ Toda resposta de erro segue o formato **Problem Details** ([RFC 9457](https://ww
   "status": 400,
   "detail": "Um ou mais parâmetros são inválidos.",
   "instance": "/api/v1/recursos?page=0",
-  "erros": [{ "campo": "page", "mensagens": ["page deve ser no mínimo 1"] }]
+  "erros": [{ "campo": "page", "mensagens": ["page deve ser no mínimo 1."] }]
 }
 ```
 
