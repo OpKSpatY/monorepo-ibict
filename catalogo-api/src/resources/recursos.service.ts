@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service.js';
 import { deslocamento, montarMeta, type Pagina } from '../common/pagination/paginacao.js';
 import type { ErroDeCampo } from '../common/problems/problema.js';
@@ -56,6 +56,12 @@ export class RecursosService {
       }),
     ]);
     return { data: recursos.map(paraRecursoDto), meta: montarMeta(page, limit, total) };
+  }
+
+  async buscarPorSlug(slug: string): Promise<RecursoDto> {
+    const recurso = await this.prisma.recurso.findUnique({ where: { slug }, select: SELECAO_RECURSO });
+    if (!recurso) throw new NotFoundException(`O recurso "${slug}" não existe.`);
+    return paraRecursoDto(recurso);
   }
 
   private async exigirFiltrosExistentes({ tema, formato }: ConsultaRecursosDto): Promise<void> {

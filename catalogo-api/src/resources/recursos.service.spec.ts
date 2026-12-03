@@ -1,3 +1,4 @@
+import { NotFoundException } from '@nestjs/common';
 import type { PrismaService } from '../database/prisma.service.js';
 import { ErroDeValidacao } from '../common/problems/erro-de-validacao.js';
 import type { ConsultaRecursosDto } from './dto/consulta-recursos.dto.js';
@@ -17,10 +18,16 @@ const recursoDoBanco = {
   temas: [{ tema: { slug: 'clima', nome: 'Clima' } }, { tema: { slug: 'energia', nome: 'Energia' } }],
 };
 
-function criarPrisma(opcoes: { total?: number; temaExiste?: boolean; formatoExiste?: boolean } = {}) {
-  const { total = 1, temaExiste = true, formatoExiste = true } = opcoes;
+function criarPrisma(
+  opcoes: { total?: number; temaExiste?: boolean; formatoExiste?: boolean; recursoExiste?: boolean } = {},
+) {
+  const { total = 1, temaExiste = true, formatoExiste = true, recursoExiste = true } = opcoes;
   const prisma = {
-    recurso: { count: vi.fn().mockResolvedValue(total), findMany: vi.fn().mockResolvedValue([recursoDoBanco]) },
+    recurso: {
+      count: vi.fn().mockResolvedValue(total),
+      findMany: vi.fn().mockResolvedValue([recursoDoBanco]),
+      findUnique: vi.fn().mockResolvedValue(recursoExiste ? recursoDoBanco : null),
+    },
     tema: { findUnique: vi.fn().mockResolvedValue(temaExiste ? { id: 1 } : null) },
     formato: { findUnique: vi.fn().mockResolvedValue(formatoExiste ? { id: 1 } : null) },
   };
@@ -97,5 +104,27 @@ describe('RecursosService.listar', () => {
       { campo: 'formato', mensagens: ['O formato "podcast" não existe.'] },
     ]);
     expect(prisma.recurso.findMany).not.toHaveBeenCalled();
+  });
+});
+
+describe('RecursosService.buscarPorSlug', () => {
+  it('devolve o recurso com os temas achatados', async () => {
+    const { prisma, service } = criarPrisma();
+
+    const recurso = await service.buscarPorSlug('simulacao-efeito-estufa');
+
+    expect(recurso.temas.map((t) => t.slug)).toEqual(['clima', 'energia']);
+    expect(prisma.recurso.findUnique).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { slug: 'simulacao-efeito-estufa' } }),
+    );
+  });
+
+  it('responde 404 quando o slug não existe', async () => {
+    const { service } = criarPrisma({ recursoExiste: false });
+
+    const erro = await service.buscarPorSlug('nao-existe').catch((e: unknown) => e);
+
+    expect(erro).toBeInstanceOf(NotFoundException);
+    expect((erro as NotFoundException).message).toBe('O recurso "nao-existe" não existe.');
   });
 });

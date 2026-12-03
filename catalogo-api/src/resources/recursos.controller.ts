@@ -1,20 +1,12 @@
-import { Controller, Get, Query } from '@nestjs/common';
-import {
-  ApiBadRequestResponse,
-  ApiExtraModels,
-  ApiInternalServerErrorResponse,
-  ApiOkResponse,
-  ApiOperation,
-  ApiTags,
-  getSchemaPath,
-} from '@nestjs/swagger';
-import { ProblemaDto } from '../common/problems/problema.dto.js';
+import { Controller, Get, Param, Query } from '@nestjs/common';
+import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiErroInterno, ApiRespostaProblema } from '../common/problems/api-resposta-problema.js';
 import { ConsultaRecursosDto } from './dto/consulta-recursos.dto.js';
-import { PaginaRecursosDto } from './dto/recurso.dto.js';
+import { PaginaRecursosDto, RecursoDto } from './dto/recurso.dto.js';
+import { SlugRecursoDto } from './dto/slug-recurso.dto.js';
 import { RecursosService } from './recursos.service.js';
 
 @ApiTags('Recursos')
-@ApiExtraModels(ProblemaDto)
 @Controller('recursos')
 export class RecursosController {
   constructor(private readonly recursos: RecursosService) {}
@@ -25,38 +17,36 @@ export class RecursosController {
     description: 'Ordena por título. Uma página além da última responde 200 com a lista vazia.',
   })
   @ApiOkResponse({ description: 'Página de recursos.', type: PaginaRecursosDto })
-  @ApiBadRequestResponse({
-    description: 'Parâmetro inválido, desconhecido ou tema e formato inexistentes (Problem Details).',
-    content: {
-      'application/problem+json': {
-        schema: { $ref: getSchemaPath(ProblemaDto) },
-        example: {
-          type: 'about:blank',
-          title: 'Requisição inválida',
-          status: 400,
-          detail: 'Um ou mais parâmetros são inválidos.',
-          instance: '/api/v1/recursos?limit=100',
-          erros: [{ campo: 'limit', mensagens: ['limit deve ser no máximo 50.'] }],
-        },
-      },
-    },
+  @ApiRespostaProblema('Parâmetro inválido, desconhecido ou tema e formato inexistentes', {
+    status: 400,
+    detail: 'Um ou mais parâmetros são inválidos.',
+    instance: '/api/v1/recursos?limit=100',
+    erros: [{ campo: 'limit', mensagens: ['limit deve ser no máximo 50.'] }],
   })
-  @ApiInternalServerErrorResponse({
-    description: 'Falha inesperada; a causa fica só no log do servidor (Problem Details).',
-    content: {
-      'application/problem+json': {
-        schema: { $ref: getSchemaPath(ProblemaDto) },
-        example: {
-          type: 'about:blank',
-          title: 'Erro interno',
-          status: 500,
-          detail: 'Ocorreu um erro inesperado. Tente de novo em instantes.',
-          instance: '/api/v1/recursos',
-        },
-      },
-    },
-  })
+  @ApiErroInterno('/api/v1/recursos')
   listar(@Query() consulta: ConsultaRecursosDto): Promise<PaginaRecursosDto> {
     return this.recursos.listar(consulta);
+  }
+
+  @Get(':slug')
+  @ApiOperation({
+    summary: 'Mostra o detalhe de um recurso pelo slug',
+    description: 'Devolve o recurso no mesmo formato de um item da listagem.',
+  })
+  @ApiOkResponse({ description: 'O recurso.', type: RecursoDto })
+  @ApiRespostaProblema('Slug fora do formato', {
+    status: 400,
+    detail: 'Um ou mais parâmetros são inválidos.',
+    instance: '/api/v1/recursos/Efeito_Estufa',
+    erros: [{ campo: 'slug', mensagens: ['slug deve ter só letras minúsculas sem acento, números e hífens.'] }],
+  })
+  @ApiRespostaProblema('Nenhum recurso com esse slug', {
+    status: 404,
+    detail: 'O recurso "efeito-estufa-2" não existe.',
+    instance: '/api/v1/recursos/efeito-estufa-2',
+  })
+  @ApiErroInterno('/api/v1/recursos/simulacao-efeito-estufa')
+  detalhar(@Param() { slug }: SlugRecursoDto): Promise<RecursoDto> {
+    return this.recursos.buscarPorSlug(slug);
   }
 }

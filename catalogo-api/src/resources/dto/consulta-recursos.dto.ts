@@ -1,11 +1,11 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsInt, IsOptional, IsString, Matches, Max, MaxLength, Min } from 'class-validator';
+import { SLUG } from '../../common/validation/slug.js';
 
 export const LIMITE_PADRAO = 12;
 export const LIMITE_MAXIMO = 50;
 export const PAGINA_MAXIMA = 10_000;
-const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 const vazioComoAusente = ({ value }: { value: unknown }) => (value === '' ? undefined : value);
 const inteiroDaQuery = ({ value }: { value: unknown }) =>

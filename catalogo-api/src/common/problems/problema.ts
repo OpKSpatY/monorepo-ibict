@@ -14,6 +14,8 @@ export interface Problema {
 
 export const TIPO_MIDIA_PROBLEMA = 'application/problem+json';
 
+export const DETALHE_ERRO_INTERNO = 'Ocorreu um erro inesperado. Tente de novo em instantes.';
+
 const TITULOS: Record<number, string> = {
   400: 'Requisição inválida',
   404: 'Não encontrado',
