@@ -179,6 +179,7 @@ docker run -d --name catalogo-api --restart unless-stopped --network catalogo \
 
 | Alteração | Descrição | Data |
 | --- | --- | --- |
+| Auditoria de acessibilidade | Auditoria WCAG 2.2 AA da página no navegador (Lighthouse, axe, teclado, reflow e espaçamento de texto); o chip de formato passa a se distinguir do de tema pela forma, não só pela cor | 03/12/2026 |
 | Integração contínua | Lint, build e testes da API (com PostgreSQL) e da página a cada push e pull request para `develop` e `main`, além dos testes de acessibilidade | 03/12/2026 |
 | Página do catálogo | Base da `catalogo-web` em Angular 22 com Tailwind CSS e Angular CDK: tokens do protótipo, casca acessível (pular para o conteúdo, cabeçalho, rodapé, áreas seguras), título por rota e client único da API pela mesma origem (proxy). Lista com busca, filtros e paginação pelo endereço, detalhe do recurso, página não encontrada e estados de carregando, vazio e erro, com foco e anúncios para leitor de tela | 03/12/2026 |
 | Banco de dados | Schema Prisma do catálogo conforme o MER (recursos, temas ligados aos ODS, formatos e licenças), com busca textual em português sem acento, regras de integridade no próprio banco e seed idempotente com 20 recursos reais | 02/12/2026 |
