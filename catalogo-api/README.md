@@ -85,8 +85,9 @@ Os dados ficam em `prisma/seed/dados.ts` e são gravados por `upsert` em chaves 
 | --- | --- | --- |
 | GET | `/api/v1/saude` | Verifica se a API está no ar |
 | GET | `/api/v1/recursos` | Lista os recursos, com filtros por tema e formato e paginação |
+| GET | `/api/v1/recursos/{slug}` | Mostra o detalhe de um recurso |
 
-O detalhe de um recurso e a busca por palavra-chave entram nas próximas entregas. A documentação interativa, com exemplos, fica em `/docs`.
+A busca por palavra-chave entra na próxima entrega. A documentação interativa, com exemplos, fica em `/docs`.
 
 ### Listagem de recursos
 
@@ -129,6 +130,14 @@ curl "http://localhost:3000/api/v1/recursos?tema=clima&formato=simulacao&limit=2
   ],
   "meta": { "page": 1, "limit": 2, "total": 1, "totalPages": 1 }
 }
+```
+
+### Detalhe de um recurso
+
+`GET /api/v1/recursos/{slug}` devolve o recurso no mesmo formato de um item da listagem. O slug é o mesmo da listagem (ex.: `simulacao-efeito-estufa`). Slug que não existe responde 404; slug fora do formato (maiúscula, acento, sublinhado ou mais de 160 caracteres) responde 400.
+
+```bash
+curl "http://localhost:3000/api/v1/recursos/simulacao-efeito-estufa"
 ```
 
 ## Erros

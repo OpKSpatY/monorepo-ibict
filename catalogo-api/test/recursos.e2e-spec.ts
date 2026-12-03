@@ -145,3 +145,54 @@ describe('GET /api/v1/recursos (e2e)', () => {
     });
   });
 });
+
+describe('GET /api/v1/recursos/:slug (e2e)', () => {
+  let app: INestApplication;
+  const detalhar = (slug: string) => request(app.getHttpServer()).get(`/api/v1/recursos/${slug}`);
+
+  beforeAll(async () => {
+    const modulo = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    app = configurarApp(modulo.createNestApplication());
+    await app.init();
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it('devolve o recurso no mesmo formato do item da listagem', async () => {
+    const lista = await request(app.getHttpServer()).get('/api/v1/recursos').query({ limit: '50' }).expect(200);
+    const itemDaLista = (lista.body.data as ItemListado[]).find((r) => r.slug === 'simulacao-efeito-estufa');
+
+    const resposta = await detalhar('simulacao-efeito-estufa').expect(200);
+
+    expect(resposta.body).toEqual(itemDaLista);
+  });
+
+  it('responde 404 em Problem Details para slug que não existe', async () => {
+    const resposta = await detalhar('recurso-que-nao-existe').expect(404);
+
+    expect(resposta.headers['content-type']).toContain('application/problem+json');
+    expect(resposta.body).toEqual({
+      type: 'about:blank',
+      title: 'Não encontrado',
+      status: 404,
+      detail: 'O recurso "recurso-que-nao-existe" não existe.',
+      instance: '/api/v1/recursos/recurso-que-nao-existe',
+    });
+  });
+
+  it.each(['Efeito_Estufa', 'água', 'x'.repeat(161)])('responde 400 para slug fora do formato: %s', async (slug) => {
+    const resposta = await detalhar(encodeURIComponent(slug)).expect(400);
+
+    expect((resposta.body.erros as { campo: string }[]).map((e) => e.campo)).toEqual(['slug']);
+  });
+
+  it('documenta a rota no Swagger com 200, 400, 404 e 500', async () => {
+    const resposta = await request(app.getHttpServer()).get('/docs/json').expect(200);
+    const operacao = resposta.body.paths['/api/v1/recursos/{slug}'].get;
+
+    expect(Object.keys(operacao.responses).sort()).toEqual(['200', '400', '404', '500']);
+    expect(operacao.responses['404'].content['application/problem+json'].example.status).toBe(404);
+  });
+});
