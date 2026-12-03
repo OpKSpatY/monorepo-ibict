@@ -19,7 +19,7 @@ export function configurarApp(app: INestApplication): INestApplication {
       'API REST do catálogo de recursos educacionais sobre sustentabilidade. ' +
         'Erros seguem o formato Problem Details (RFC 9457), com o tipo de mídia application/problem+json.',
     )
-    .setVersion('0.1.0')
+    .setVersion('0.2.0')
     .build();
   SwaggerModule.setup(CAMINHO_DOCS, app, () => SwaggerModule.createDocument(app, config), {
     jsonDocumentUrl: `${CAMINHO_DOCS}/json`,
