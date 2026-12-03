@@ -14,8 +14,24 @@
   }
   @case ('erro') {
     <div class="flex flex-col gap-5">
-      <a class="inline-block w-fit py-0.5 font-bold" [routerLink]="retorno.destino()">
-        <span aria-hidden="true">‹ </span>Voltar para a lista
+      <a
+        class="-ml-1 inline-flex min-h-12 w-fit items-center gap-1 pr-2 pl-1 font-bold"
+        [routerLink]="retorno.destino()"
+      >
+        <svg
+          aria-hidden="true"
+          focusable="false"
+          class="size-6 shrink-0"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M15 5l-7 7 7 7" />
+        </svg>
+        Voltar para a lista
       </a>
       <app-aviso-de-erro class="max-w-[42.5rem]">
         <h1
@@ -43,8 +59,24 @@
     @if (recurso(); as recurso) {
       <article class="flex flex-col gap-5 lg:gap-8">
         <div class="flex flex-col gap-4 lg:gap-6">
-          <a class="inline-block w-fit py-0.5 font-bold" [routerLink]="retorno.destino()">
-            <span aria-hidden="true">‹ </span>Voltar para a lista
+          <a
+            class="-ml-1 inline-flex min-h-12 w-fit items-center gap-1 pr-2 pl-1 font-bold"
+            [routerLink]="retorno.destino()"
+          >
+            <svg
+              aria-hidden="true"
+              focusable="false"
+              class="size-6 shrink-0"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M15 5l-7 7 7 7" />
+            </svg>
+            Voltar para a lista
           </a>
           <div class="flex flex-col gap-3">
             <h1

@@ -165,7 +165,7 @@ describe('DetalheDoRecurso', () => {
     const pagina = await renderizar();
 
     const voltar = pagina.querySelector('a');
-    expect(textoDe(voltar)).toBe('‹ Voltar para a lista');
+    expect(textoDe(voltar)).toBe('Voltar para a lista');
     expect(voltar?.getAttribute('href')).toBe('/?tema=agua&page=2');
 
     const lista = document.createElement('div');
