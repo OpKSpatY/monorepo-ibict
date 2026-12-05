@@ -63,12 +63,32 @@ O PostgreSQL não precisa ser instalado: ele roda no Docker, a partir da imagem 
 
 ## Como executar
 
-### Tudo com Docker (recomendado)
+O projeto roda de duas formas, para objetivos diferentes. Escolha uma:
+
+| | [Produção](#rodar-a-versão-de-produção) | [Desenvolvimento](#rodar-em-desenvolvimento) |
+| --- | --- | --- |
+| **Para quê** | Usar ou avaliar a aplicação | Alterar o código |
+| **Onde rodam a API e a página** | Em containers Docker | Com Node na sua máquina |
+| **Precisa de** | Só Docker | Docker (só para o banco), Node.js e npm |
+| **Instalar dependências (`npm ci`)** | Não: as imagens já instalam e fazem o build | Sim, na primeira vez |
+| **Banco usado** | `catalogo_producao` | `catalogo_desenvolvimento` |
+| **Comando principal** | `docker compose up -d` | `npm run start:dev -w catalogo-api` e `npm start -w catalogo-web` |
+| **Página** | http://localhost:8080 | http://localhost:4200 |
+| **API e Swagger** | http://localhost:3000 (`/docs`) | http://localhost:3000 (`/docs`) |
+| **Mudança no código** | Só aparece depois de `docker compose up -d --build` | Aparece na hora (recarga automática) |
+| **Branch correspondente** | `main` | `develop` |
+
+As duas usam a porta 3000 para a API, então rode uma de cada vez.
+
+> [!IMPORTANT]
+> Nas duas formas, troque as credenciais do banco no `.env` **antes** do primeiro `docker compose up`. Na primeira subida, o PostgreSQL cria os bancos e os usuários com as senhas que estão no `.env` naquele momento; trocar o `.env` depois não muda essas senhas, e a API deixa de conectar. Se isso acontecer, rode `docker compose down -v` (apaga os dados) e suba de novo.
+
+## Rodar a versão de produção
 
 Só precisa do Docker. Na raiz do monorepo:
 
 ```bash
-cp .env.example .env    # troque as senhas (sem @ : / ? # nas senhas, porque elas entram na URL do banco)
+cp .env.example .env    # troque as senhas antes de subir (sem @ : / ? # nas senhas, porque elas entram na URL do banco)
 docker compose up -d    # sobe o banco, aplica migrations e seed no catalogo_producao e sobe a API e a página
 docker compose ps -a    # db, api e web como healthy; migracao como Exited (0)
 ```
@@ -81,7 +101,9 @@ docker compose ps -a    # db, api e web como healthy; migracao como Exited (0)
 
 A cada subida, o serviço `migracao` aplica as migrations pendentes e roda o seed (que atualiza sem duplicar); a API só sobe depois que ele termina sem erro. Para parar: `docker compose down`; para apagar também os dados: `docker compose down -v`. Depois de atualizar o código, use `docker compose up -d --build`.
 
-**Um serviço de cada vez.** Cada parte também sobe sozinha:
+### Um serviço de cada vez
+
+Cada parte também sobe sozinha:
 
 ```bash
 docker compose up -d db                              # só o banco
@@ -91,46 +113,11 @@ docker compose up -d --no-deps api                   # só a API, sem rodar migr
 docker compose up -d --no-deps web                   # só a página, com a API já no ar
 ```
 
-O `--no-deps` sobe a API sem esperar o banco nem rodar o serviço `migracao`, então use-o quando o banco já estiver no ar com as migrations aplicadas (por exemplo, para reiniciar só a API depois de um `--build`). Para usar a imagem da API com outro banco, sem o Compose, passe a `DATABASE_URL`; um PostgreSQL da própria máquina é acessível dentro do container por `host.docker.internal` (no Linux, acrescente `--add-host=host.docker.internal:host-gateway` ao `docker run`):
+O `--no-deps` sobe a API sem esperar o banco nem rodar o serviço `migracao`, então use-o quando o banco já estiver no ar com as migrations aplicadas (por exemplo, para reiniciar só a API depois de um `--build`). A API sobe mesmo com o banco fora do ar: `/api/v1/saude` responde, mas as rotas de recursos respondem 500 até o banco voltar.
 
-```bash
-docker build -f catalogo-api/Dockerfile --target producao -t catalogo-api .
-docker run -d --name catalogo-api -p 127.0.0.1:3000:3000 \
-  -e DATABASE_URL="postgresql://catalogo_dev:<senha>@host.docker.internal:5432/catalogo_desenvolvimento" \
-  catalogo-api
-```
+### Sem o Compose (só a Docker CLI)
 
-A API sobe mesmo com o banco fora do ar: `/api/v1/saude` responde, mas as rotas de recursos respondem 500 até o banco voltar.
-
-### Desenvolvimento (Node na máquina)
-
-```bash
-npm ci               # instala exatamente as versões do package-lock.json, em todos os workspaces
-npm run build        # build de todos os projetos
-npm run lint         # lint de todos os projetos
-npm test             # testes unitários de todos os projetos
-```
-
-Os testes e2e da API e os de acessibilidade da página têm scripts próprios, descritos no README de cada projeto.
-
-Use `npm ci` para rodar o projeto: ele instala exatamente o que está no `package-lock.json`. Scripts de instalação de terceiros só rodam se estiverem liberados em `allowScripts` no `package.json`; o script de telemetria do `@scarf/scarf` (dependência do Swagger UI) está bloqueado.
-
-### Banco de dados (Docker)
-
-Antes da primeira execução, crie o `.env` e troque as senhas:
-
-```bash
-cp .env.example .env
-```
-
-**Com Docker Compose** (recomendado):
-
-```bash
-docker compose up -d db       # sobe o PostgreSQL 18 e cria os bancos na primeira execução
-docker compose ps             # o serviço db deve aparecer como healthy
-```
-
-**Só com a Docker CLI**, sem o Compose (mesmo resultado, rodando na raiz do monorepo):
+O banco, na raiz do monorepo e com o `.env` já criado:
 
 ```bash
 docker volume create catalogo_pgdata
@@ -145,16 +132,7 @@ docker exec catalogo-db pg_isready -U postgres -d postgres   # deve responder "a
 
 No PowerShell, troque `$(pwd)` por `${PWD}` e as barras invertidas do fim de linha por crases (`` ` ``). Para parar: `docker stop catalogo-db`; para apagar os dados: `docker rm -f catalogo-db` e `docker volume rm catalogo_pgdata`.
 
-| Banco | Ambiente | Usuário (`.env`) |
-| --- | --- | --- |
-| `catalogo_desenvolvimento` | desenvolvimento (`develop`) | `DEV_DB_USER` |
-| `catalogo_producao` | produção (`main`) | `PROD_DB_USER` |
-
-- Cada usuário só conecta no próprio banco; o superusuário (`POSTGRES_USER`) serve apenas para a criação inicial.
-- A porta fica restrita a `127.0.0.1` (`DB_PORT`, padrão 5432).
-- Os bancos são criados só quando o volume está vazio. Para recriar do zero: `docker compose down -v` (apaga os dados), ou os comandos de remoção acima, se usou a Docker CLI.
-
-Para subir a API também só com a Docker CLI, com o banco `catalogo-db` acima no ar (troque `<senha>` pelo `PROD_DB_PASSWORD` do `.env`):
+As migrations, o seed e a API, com o banco `catalogo-db` acima no ar (troque `<senha>` pelo `PROD_DB_PASSWORD` do `.env`):
 
 ```bash
 docker network create catalogo
@@ -168,6 +146,68 @@ docker run -d --name catalogo-api --restart unless-stopped --network catalogo \
   -e DATABASE_URL="postgresql://catalogo_prod:<senha>@catalogo-db:5432/catalogo_producao" \
   -p 127.0.0.1:3000:3000 catalogo-api
 ```
+
+Para usar a imagem da API com outro PostgreSQL, passe a `DATABASE_URL` dele. Um PostgreSQL da própria máquina é acessível dentro do container por `host.docker.internal` (no Linux, acrescente `--add-host=host.docker.internal:host-gateway` ao `docker run`).
+
+## Rodar em desenvolvimento
+
+A API e a página rodam com Node na sua máquina, e o Docker sobe só o banco. Cada mudança no código aparece na hora, sem rebuild de imagem. Os dados ficam no banco `catalogo_desenvolvimento`. Requisitos: Node.js e npm nas versões da seção [Requisitos](#requisitos). Todos os comandos rodam na raiz do monorepo.
+
+**1. Configure as credenciais**, antes de subir o banco pela primeira vez:
+
+```bash
+cp .env.example .env                               # troque as senhas
+cp catalogo-api/.env.example catalogo-api/.env     # use em DATABASE_URL a mesma senha de DEV_DB_PASSWORD do .env
+```
+
+**2. Suba só o banco** (se a versão de produção estiver no ar, pare a API e a página antes, porque elas ocupam a porta 3000):
+
+```bash
+docker compose stop api web   # só se a versão de produção estiver rodando
+docker compose up -d db
+```
+
+**3. Instale as dependências e prepare o banco de desenvolvimento** (só na primeira vez, ou quando mudarem as dependências, as migrations ou o seed):
+
+```bash
+npm ci                              # instala as dependências na máquina, em todos os projetos
+npm run db:deploy -w catalogo-api   # cria as tabelas no catalogo_desenvolvimento
+npm run db:seed -w catalogo-api     # carrega o catálogo de exemplo
+```
+
+**4. Suba a API e a página**, cada uma em um terminal:
+
+```bash
+npm run start:dev -w catalogo-api   # terminal 1: API em http://localhost:3000 (Swagger em /docs)
+npm start -w catalogo-web           # terminal 2: página em http://localhost:4200
+```
+
+A página em `:4200` encaminha as chamadas a `/api` para a API em `:3000`. Para parar, use Ctrl+C em cada terminal e `docker compose stop db`.
+
+**Verificações**, também na raiz:
+
+```bash
+npm run build        # build de todos os projetos
+npm run lint         # lint de todos os projetos
+npm test             # testes unitários de todos os projetos
+```
+
+Os testes e2e da API e os de acessibilidade da página têm scripts próprios, descritos no README de cada projeto.
+
+Use `npm ci`, e não `npm install`: ele instala exatamente o que está no `package-lock.json`. Scripts de instalação de terceiros só rodam se estiverem liberados em `allowScripts` no `package.json`; o script de telemetria do `@scarf/scarf` (dependência do Swagger UI) está bloqueado.
+
+## Banco de dados
+
+Um único PostgreSQL 18, no Docker, guarda dois bancos, um para cada forma de rodar:
+
+| Banco | Usado por | Ambiente | Usuário (`.env`) |
+| --- | --- | --- | --- |
+| `catalogo_producao` | Versão de produção (`docker compose up -d`): página, API e Swagger do Compose; o serviço `migracao` aplica nele as migrations e o seed a cada subida | produção (`main`) | `PROD_DB_USER` |
+| `catalogo_desenvolvimento` | Desenvolvimento: a API com Node (configurada pelo `catalogo-api/.env`) e os testes e2e, que se recusam a rodar em outro banco. Pode ser apagado e recriado à vontade | desenvolvimento (`develop`) | `DEV_DB_USER` |
+
+- Cada usuário só conecta no próprio banco; o superusuário (`POSTGRES_USER`) serve apenas para a criação inicial.
+- A porta fica restrita a `127.0.0.1` (`DB_PORT`, padrão 5432).
+- Os bancos e os usuários são criados só quando o volume está vazio, com as senhas do `.env` daquele momento. Para recriar do zero: `docker compose down -v` (apaga os dados), ou os comandos de remoção da seção [Sem o Compose](#sem-o-compose-só-a-docker-cli), se usou a Docker CLI.
 
 ## Como o projeto é organizado
 
