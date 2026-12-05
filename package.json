@@ -1,6 +1,6 @@
 {
   "name": "monorepo-ibict",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "license": "MIT",
   "private": true,
   "description": "Catálogo de recursos educacionais sobre sustentabilidade: API (catalogo-api) e página web acessível (catalogo-web).",

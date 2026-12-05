@@ -224,6 +224,7 @@ O código está sob a licença [MIT](LICENSE). Os recursos educacionais listados
 
 | Alteração | Descrição | Data |
 | --- | --- | --- |
+| Como executar | Produção e desenvolvimento em seções separadas, com tabela comparativa, na raiz, na API e na página; uso de cada banco, alerta para trocar as credenciais antes da primeira subida, logo e selos da stack nos READMEs dos projetos | 05/12/2026 |
 | Licença | Código aberto sob a licença MIT, com a ressalva de que os recursos catalogados seguem a licença de cada autor | 03/12/2026 |
 | Auditoria de acessibilidade | Auditoria WCAG 2.2 AA da página no navegador (Lighthouse, axe, teclado, reflow e espaçamento de texto); o chip de formato passa a se distinguir do de tema pela forma, não só pela cor | 03/12/2026 |
 | Ajustes da página e do catálogo | Link de voltar maior, com seta de 24 px; link do vídeo "A viagem de Kemi" corrigido e seis vídeos novos no catálogo, que passa a ter 26 recursos | 03/12/2026 |
