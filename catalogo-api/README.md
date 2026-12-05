@@ -1,6 +1,22 @@
-# catalogo-api
+<p align="center">
+  <img src="../.github/assets/logo.svg" width="96" height="96" alt="Logo do Catálogo de Recursos: um livro aberto com uma folha">
+</p>
 
-API REST do Catálogo de Recursos: recursos educacionais sobre sustentabilidade, com listagem filtrada e paginada, detalhe e busca por palavra-chave.
+<h1 align="center">catalogo-api</h1>
+
+<p align="center">
+  API REST do Catálogo de Recursos: recursos educacionais sobre sustentabilidade, com listagem filtrada e paginada, detalhe e busca por palavra-chave.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Node.js-22-1D6B40" alt="Node.js 22">
+  <img src="https://img.shields.io/badge/NestJS-12-1D6B40" alt="NestJS 12">
+  <img src="https://img.shields.io/badge/TypeScript-6-1D6B40" alt="TypeScript 6">
+  <img src="https://img.shields.io/badge/Prisma-7-1D6B40" alt="Prisma 7">
+  <img src="https://img.shields.io/badge/PostgreSQL-18-1D6B40" alt="PostgreSQL 18">
+  <img src="https://img.shields.io/badge/Vitest-testes-1D6B40" alt="Vitest">
+  <img src="https://img.shields.io/badge/OpenAPI-Swagger_UI-1D6B40" alt="OpenAPI com Swagger UI">
+</p>
 
 ## Stack
 
@@ -17,30 +33,77 @@ API REST do Catálogo de Recursos: recursos educacionais sobre sustentabilidade,
 
 ## Como executar
 
-Para só usar a API, `docker compose up -d` na raiz sobe banco, migrations, seed e API (veja o README da raiz). A imagem é definida em `Dockerfile`. Os passos abaixo são para desenvolver; se a API do Compose estiver no ar, ela já ocupa a porta 3000, então pare-a (`docker compose stop api`) ou use outra `PORT`.
+A API roda de duas formas, para objetivos diferentes. Escolha uma:
 
-Antes, suba o banco pelo Docker (veja o README da raiz) e crie o `.env` da API:
+| | [Produção](#rodar-a-versão-de-produção) | [Desenvolvimento](#rodar-em-desenvolvimento) |
+| --- | --- | --- |
+| **Para quê** | Usar a API ou testar no Swagger | Alterar o código da API |
+| **Onde roda** | Em container Docker (imagem do `Dockerfile`) | Com Node na sua máquina |
+| **Precisa de** | Só Docker | Docker (só para o banco), Node.js e npm |
+| **Instalar dependências (`npm ci`)** | Não: a imagem já instala e faz o build | Sim, na primeira vez |
+| **Banco usado** | `catalogo_producao` | `catalogo_desenvolvimento` |
+| **Migrations e seed** | Automáticos a cada subida (serviço `migracao`) | Manuais, com `db:deploy` e `db:seed` |
+| **Comando principal** | `docker compose up -d api` | `npm run start:dev -w catalogo-api` |
+| **Endereço** | http://localhost:3000 | http://localhost:3000 |
+| **Mudança no código** | Só aparece depois de `docker compose up -d --build api` | Aparece na hora (recarga automática) |
 
-```bash
-cp catalogo-api/.env.example catalogo-api/.env   # use a senha de DEV_DB_PASSWORD do .env da raiz
-```
+As duas usam a porta 3000, então rode uma de cada vez. Antes da primeira subida, crie o `.env` da raiz e troque as senhas: os bancos e os usuários são criados uma única vez, com as senhas daquele momento (veja [Como executar](../README.md#como-executar) no README da raiz).
+
+## Rodar a versão de produção
 
 Na raiz do monorepo:
 
 ```bash
-npm ci                              # instala as dependências e gera o cliente do Prisma
-npm run db:deploy -w catalogo-api   # aplica as migrations no banco da DATABASE_URL
-npm run db:seed -w catalogo-api     # carrega o catálogo de exemplo (pode rodar de novo sem duplicar)
-npm run start:dev -w catalogo-api   # sobe a API com recarga automática
+cp .env.example .env         # troque as senhas antes de subir
+docker compose up -d api     # sobe o banco, aplica migrations e seed no catalogo_producao e sobe a API
+docker compose ps -a         # db e api como healthy; migracao como Exited (0)
 ```
+
+Para subir também a página, use `docker compose up -d`. Para parar, use `docker compose down`: ele para e remove os containers que o Compose subiu (banco, API e, se estiver no ar, a página), mas os dados continuam no volume; só `docker compose down -v` apaga os dados. Para subir a imagem sem o Compose, só com a Docker CLI, veja [Sem o Compose](../README.md#sem-o-compose-só-a-docker-cli) no README da raiz.
+
+## Rodar em desenvolvimento
+
+Em desenvolvimento, a API lê e grava no banco `catalogo_desenvolvimento`, definido na `DATABASE_URL` do `catalogo-api/.env`; o `catalogo_producao` fica só para a versão de produção. Requisitos: Node.js e npm nas versões do README da raiz. Todos os comandos rodam na raiz do monorepo.
+
+**1. Configure as credenciais**, antes de subir o banco pela primeira vez:
+
+```bash
+cp .env.example .env                               # troque as senhas
+cp catalogo-api/.env.example catalogo-api/.env     # use em DATABASE_URL a mesma senha de DEV_DB_PASSWORD do .env
+```
+
+**2. Suba só o banco** (se a versão de produção estiver no ar, pare a API antes, porque ela ocupa a porta 3000):
+
+```bash
+docker compose stop api web   # só se a versão de produção estiver rodando
+docker compose up -d db
+```
+
+**3. Instale as dependências e prepare o banco de desenvolvimento** (só na primeira vez, ou quando mudarem as dependências, as migrations ou o seed):
+
+```bash
+npm ci                              # instala as dependências e gera o cliente do Prisma
+npm run db:deploy -w catalogo-api   # aplica as migrations no catalogo_desenvolvimento
+npm run db:seed -w catalogo-api     # carrega o catálogo de exemplo (pode rodar de novo sem duplicar)
+```
+
+**4. Suba a API**, com recarga automática:
+
+```bash
+npm run start:dev -w catalogo-api
+```
+
+Para subir também a página com Node, siga [Rodar em desenvolvimento](../README.md#rodar-em-desenvolvimento) no README da raiz. A porta pode ser trocada pela variável `PORT` do `catalogo-api/.env`.
+
+## Endereços
+
+Os mesmos nas duas formas:
 
 | Endereço | O que é |
 | --- | --- |
 | http://localhost:3000/api/v1 | API (prefixo de versão `v1`) |
 | http://localhost:3000/docs | Documentação interativa (Swagger UI) |
 | http://localhost:3000/docs/json | Documento OpenAPI em JSON |
-
-A porta pode ser trocada pela variável `PORT`.
 
 ## Testes e verificações
 
