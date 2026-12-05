@@ -23,14 +23,14 @@ Angular 22, TypeScript, Tailwind CSS e Angular CDK (acessibilidade). Testes com 
 
 ## Como rodar
 
-**Para usar a página**, só com o Docker: rode `docker compose up -d` na raiz do monorepo e abra `http://localhost:8080`. A imagem já instala as dependências e faz o build; não precisa de Node nem de `npm ci`.
+**Para usar a página**, só com o Docker: rode `docker compose up -d` na raiz do monorepo e abra `http://localhost:8080` (veja [Rodar a versão de produção](../README.md#rodar-a-versão-de-produção)). A imagem já instala as dependências e faz o build; não precisa de Node nem de `npm ci`.
 
 **Para alterar o código da página**, com recarga automática a cada mudança. Requisitos: Node.js 22.22.3 ou mais recente (veja o `.nvmrc` da raiz) e npm 11.
 
 1. Na raiz do monorepo, suba só o banco e a API com `docker compose up -d api` e instale as dependências na máquina com `npm ci` (o servidor de desenvolvimento roda fora do Docker e precisa delas).
 2. Dentro de `catalogo-web`, rode `npm start` e abra `http://localhost:4200`.
 
-Para rodar também a API com Node, siga [Em desenvolvimento](../README.md#em-desenvolvimento-node-na-máquina) no README da raiz.
+Para rodar também a API com Node, siga [Rodar em desenvolvimento](../README.md#rodar-em-desenvolvimento) no README da raiz.
 
 Em desenvolvimento, as chamadas a `/api` são encaminhadas para a API em `http://localhost:3000` (`proxy.conf.json`).
 
