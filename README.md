@@ -63,9 +63,16 @@ O PostgreSQL não precisa ser instalado: ele roda no Docker, a partir da imagem 
 
 ## Como executar
 
+Há duas formas de rodar, para objetivos diferentes:
+
+| Quero... | Forma | Precisa de | Endereços |
+| --- | --- | --- | --- |
+| Usar ou avaliar a aplicação | [Tudo com Docker](#tudo-com-docker-recomendado) | Só Docker | Página em `:8080`, API e Swagger em `:3000` |
+| Alterar o código, com recarga automática a cada mudança | [Em desenvolvimento](#em-desenvolvimento-node-na-máquina) | Docker (só para o banco), Node.js e npm | Página em `:4200`, API e Swagger em `:3000` |
+
 ### Tudo com Docker (recomendado)
 
-Só precisa do Docker. Na raiz do monorepo:
+Só precisa do Docker: as imagens já instalam as dependências e fazem o build, sem `npm ci`. Na raiz do monorepo:
 
 > [!IMPORTANT]
 > Troque as credenciais do banco no `.env` **antes** do primeiro `docker compose up -d`. Na primeira subida, o PostgreSQL cria os bancos e os usuários com as senhas que estão no `.env` naquele momento; trocar o `.env` depois não muda essas senhas, e a API deixa de conectar. Se isso acontecer, rode `docker compose down -v` (apaga os dados) e suba de novo.
@@ -105,10 +112,44 @@ docker run -d --name catalogo-api -p 127.0.0.1:3000:3000 \
 
 A API sobe mesmo com o banco fora do ar: `/api/v1/saude` responde, mas as rotas de recursos respondem 500 até o banco voltar.
 
-### Desenvolvimento (Node na máquina)
+### Em desenvolvimento (Node na máquina)
+
+Aqui a API e a página rodam com Node na sua máquina, e o Docker sobe só o banco. Cada mudança no código aparece na hora, sem rebuild de imagem. Os dados ficam no banco `catalogo_desenvolvimento`. Requisitos: Node.js e npm nas versões da seção [Requisitos](#requisitos). Todos os comandos rodam na raiz do monorepo.
+
+**1. Configure as credenciais**, antes de subir o banco pela primeira vez:
 
 ```bash
-npm ci               # instala exatamente as versões do package-lock.json, em todos os workspaces
+cp .env.example .env                               # troque as senhas
+cp catalogo-api/.env.example catalogo-api/.env     # use em DATABASE_URL a mesma senha de DEV_DB_PASSWORD do .env
+```
+
+**2. Suba só o banco** (se a stack do Docker estiver no ar, pare a API e a página antes, porque elas ocupam a porta 3000):
+
+```bash
+docker compose stop api web   # só se a stack completa estiver rodando
+docker compose up -d db
+```
+
+**3. Instale as dependências e prepare o banco de desenvolvimento** (só na primeira vez, ou quando mudarem as dependências, as migrations ou o seed):
+
+```bash
+npm ci                              # instala as dependências na máquina, em todos os projetos
+npm run db:deploy -w catalogo-api   # cria as tabelas no catalogo_desenvolvimento
+npm run db:seed -w catalogo-api     # carrega o catálogo de exemplo
+```
+
+**4. Suba a API e a página**, cada uma em um terminal:
+
+```bash
+npm run start:dev -w catalogo-api   # terminal 1: API em http://localhost:3000 (Swagger em /docs)
+npm start -w catalogo-web           # terminal 2: página em http://localhost:4200
+```
+
+A página em `:4200` encaminha as chamadas a `/api` para a API em `:3000`. Para parar, use Ctrl+C em cada terminal e `docker compose stop db`.
+
+**Verificações**, também na raiz:
+
+```bash
 npm run build        # build de todos os projetos
 npm run lint         # lint de todos os projetos
 npm test             # testes unitários de todos os projetos
@@ -116,7 +157,7 @@ npm test             # testes unitários de todos os projetos
 
 Os testes e2e da API e os de acessibilidade da página têm scripts próprios, descritos no README de cada projeto.
 
-Use `npm ci` para rodar o projeto: ele instala exatamente o que está no `package-lock.json`. Scripts de instalação de terceiros só rodam se estiverem liberados em `allowScripts` no `package.json`; o script de telemetria do `@scarf/scarf` (dependência do Swagger UI) está bloqueado.
+Use `npm ci`, e não `npm install`: ele instala exatamente o que está no `package-lock.json`. Scripts de instalação de terceiros só rodam se estiverem liberados em `allowScripts` no `package.json`; o script de telemetria do `@scarf/scarf` (dependência do Swagger UI) está bloqueado.
 
 ### Banco de dados (Docker)
 
