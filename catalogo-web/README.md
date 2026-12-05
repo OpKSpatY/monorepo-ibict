@@ -21,18 +21,56 @@
 
 Angular 22, TypeScript, Tailwind CSS e Angular CDK (acessibilidade). Testes com Vitest; lint com angular-eslint.
 
-## Como rodar
+## Como executar
 
-**Para usar a página**, só com o Docker: rode `docker compose up -d` na raiz do monorepo e abra `http://localhost:8080` (veja [Rodar a versão de produção](../README.md#rodar-a-versão-de-produção)). A imagem já instala as dependências e faz o build; não precisa de Node nem de `npm ci`.
+A página roda de duas formas, para objetivos diferentes. Escolha uma:
 
-**Para alterar o código da página**, com recarga automática a cada mudança. Requisitos: Node.js 22.22.3 ou mais recente (veja o `.nvmrc` da raiz) e npm 11.
+| | [Produção](#rodar-a-versão-de-produção) | [Desenvolvimento](#rodar-em-desenvolvimento) |
+| --- | --- | --- |
+| **Para quê** | Usar ou avaliar a página | Alterar o código da página |
+| **Onde roda** | Em container Docker, servida pelo nginx | Com Node na sua máquina (`ng serve`) |
+| **Precisa de** | Só Docker | Docker (para o banco e a API), Node.js e npm |
+| **Instalar dependências (`npm ci`)** | Não: a imagem já instala e faz o build | Sim, na primeira vez |
+| **De onde vêm os dados** | API do Docker, banco `catalogo_producao` | API em `:3000`, do Docker ou com Node (veja abaixo) |
+| **Comando principal** | `docker compose up -d` | `npm start -w catalogo-web` |
+| **Endereço** | http://localhost:8080 | http://localhost:4200 |
+| **Mudança no código** | Só aparece depois de `docker compose up -d --build web` | Aparece na hora (recarga automática) |
 
-1. Na raiz do monorepo, suba só o banco e a API com `docker compose up -d api` e instale as dependências na máquina com `npm ci` (o servidor de desenvolvimento roda fora do Docker e precisa delas).
-2. Dentro de `catalogo-web`, rode `npm start` e abra `http://localhost:4200`.
+Antes da primeira subida, crie o `.env` da raiz e troque as senhas: os bancos e os usuários são criados uma única vez, com as senhas daquele momento (veja [Como executar](../README.md#como-executar) no README da raiz).
 
-Para rodar também a API com Node, siga [Rodar em desenvolvimento](../README.md#rodar-em-desenvolvimento) no README da raiz.
+## Rodar a versão de produção
 
-Em desenvolvimento, as chamadas a `/api` são encaminhadas para a API em `http://localhost:3000` (`proxy.conf.json`).
+Na raiz do monorepo:
+
+```bash
+cp .env.example .env    # troque as senhas antes de subir
+docker compose up -d    # sobe o banco, a API e a página
+```
+
+Abra http://localhost:8080. A página chama a API pelo próprio nginx, em `/api`. Para parar: `docker compose down`.
+
+## Rodar em desenvolvimento
+
+Requisitos: Node.js 22.22.3 ou mais recente (veja o `.nvmrc` da raiz) e npm 11. Todos os comandos rodam na raiz do monorepo.
+
+**1. Suba a API**, de um destes jeitos:
+
+- Só a página vai mudar: use a API do Docker, com `docker compose up -d api` (sobe o banco, aplica migrations e seed e sobe a API).
+- A API também vai mudar: rode-a com Node, seguindo [Rodar em desenvolvimento](../README.md#rodar-em-desenvolvimento) no README da raiz.
+
+**2. Instale as dependências** (só na primeira vez, ou quando elas mudarem):
+
+```bash
+npm ci
+```
+
+**3. Suba a página**, com recarga automática:
+
+```bash
+npm start -w catalogo-web
+```
+
+Abra http://localhost:4200. As chamadas a `/api` são encaminhadas para a API em `http://localhost:3000` (`proxy.conf.json`).
 
 ## Scripts
 

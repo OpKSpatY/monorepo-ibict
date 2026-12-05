@@ -33,30 +33,77 @@
 
 ## Como executar
 
-Para só usar a API, `docker compose up -d` na raiz sobe banco, migrations, seed e API (veja [Rodar a versão de produção](../README.md#rodar-a-versão-de-produção) no README da raiz). A imagem é definida em `Dockerfile`. Os passos abaixo são para desenvolver só a API; para subir a API e a página juntas, siga [Rodar em desenvolvimento](../README.md#rodar-em-desenvolvimento) no README da raiz. Se a API do Compose estiver no ar, ela já ocupa a porta 3000, então pare-a (`docker compose stop api`) ou use outra `PORT`.
+A API roda de duas formas, para objetivos diferentes. Escolha uma:
 
-Antes, suba o banco pelo Docker (veja o README da raiz) e crie o `.env` da API:
+| | [Produção](#rodar-a-versão-de-produção) | [Desenvolvimento](#rodar-em-desenvolvimento) |
+| --- | --- | --- |
+| **Para quê** | Usar a API ou testar no Swagger | Alterar o código da API |
+| **Onde roda** | Em container Docker (imagem do `Dockerfile`) | Com Node na sua máquina |
+| **Precisa de** | Só Docker | Docker (só para o banco), Node.js e npm |
+| **Instalar dependências (`npm ci`)** | Não: a imagem já instala e faz o build | Sim, na primeira vez |
+| **Banco usado** | `catalogo_producao` | `catalogo_desenvolvimento` |
+| **Migrations e seed** | Automáticos a cada subida (serviço `migracao`) | Manuais, com `db:deploy` e `db:seed` |
+| **Comando principal** | `docker compose up -d api` | `npm run start:dev -w catalogo-api` |
+| **Endereço** | http://localhost:3000 | http://localhost:3000 |
+| **Mudança no código** | Só aparece depois de `docker compose up -d --build api` | Aparece na hora (recarga automática) |
 
-```bash
-cp catalogo-api/.env.example catalogo-api/.env   # use a senha de DEV_DB_PASSWORD do .env da raiz
-```
+As duas usam a porta 3000, então rode uma de cada vez. Antes da primeira subida, crie o `.env` da raiz e troque as senhas: os bancos e os usuários são criados uma única vez, com as senhas daquele momento (veja [Como executar](../README.md#como-executar) no README da raiz).
+
+## Rodar a versão de produção
 
 Na raiz do monorepo:
 
 ```bash
-npm ci                              # instala as dependências e gera o cliente do Prisma
-npm run db:deploy -w catalogo-api   # aplica as migrations no banco da DATABASE_URL
-npm run db:seed -w catalogo-api     # carrega o catálogo de exemplo (pode rodar de novo sem duplicar)
-npm run start:dev -w catalogo-api   # sobe a API com recarga automática
+cp .env.example .env         # troque as senhas antes de subir
+docker compose up -d api     # sobe o banco, aplica migrations e seed no catalogo_producao e sobe a API
+docker compose ps -a         # db e api como healthy; migracao como Exited (0)
 ```
+
+Para subir também a página, use `docker compose up -d`. Para parar: `docker compose stop api`. Outras formas de subir a imagem, como só com a Docker CLI, estão em [Rodar a versão de produção](../README.md#rodar-a-versão-de-produção) no README da raiz.
+
+## Rodar em desenvolvimento
+
+Requisitos: Node.js e npm nas versões do README da raiz. Todos os comandos rodam na raiz do monorepo.
+
+**1. Configure as credenciais**, antes de subir o banco pela primeira vez:
+
+```bash
+cp .env.example .env                               # troque as senhas
+cp catalogo-api/.env.example catalogo-api/.env     # use em DATABASE_URL a mesma senha de DEV_DB_PASSWORD do .env
+```
+
+**2. Suba só o banco** (se a versão de produção estiver no ar, pare a API antes, porque ela ocupa a porta 3000):
+
+```bash
+docker compose stop api web   # só se a versão de produção estiver rodando
+docker compose up -d db
+```
+
+**3. Instale as dependências e prepare o banco de desenvolvimento** (só na primeira vez, ou quando mudarem as dependências, as migrations ou o seed):
+
+```bash
+npm ci                              # instala as dependências e gera o cliente do Prisma
+npm run db:deploy -w catalogo-api   # aplica as migrations no catalogo_desenvolvimento
+npm run db:seed -w catalogo-api     # carrega o catálogo de exemplo (pode rodar de novo sem duplicar)
+```
+
+**4. Suba a API**, com recarga automática:
+
+```bash
+npm run start:dev -w catalogo-api
+```
+
+Para subir também a página com Node, siga [Rodar em desenvolvimento](../README.md#rodar-em-desenvolvimento) no README da raiz. A porta pode ser trocada pela variável `PORT` do `catalogo-api/.env`.
+
+## Endereços
+
+Os mesmos nas duas formas:
 
 | Endereço | O que é |
 | --- | --- |
 | http://localhost:3000/api/v1 | API (prefixo de versão `v1`) |
 | http://localhost:3000/docs | Documentação interativa (Swagger UI) |
 | http://localhost:3000/docs/json | Documento OpenAPI em JSON |
-
-A porta pode ser trocada pela variável `PORT`.
 
 ## Testes e verificações
 
