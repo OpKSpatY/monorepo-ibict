@@ -33,7 +33,7 @@
 
 ## Como executar
 
-Para só usar a API, `docker compose up -d` na raiz sobe banco, migrations, seed e API (veja o README da raiz). A imagem é definida em `Dockerfile`. Os passos abaixo são para desenvolver; se a API do Compose estiver no ar, ela já ocupa a porta 3000, então pare-a (`docker compose stop api`) ou use outra `PORT`.
+Para só usar a API, `docker compose up -d` na raiz sobe banco, migrations, seed e API (veja o README da raiz). A imagem é definida em `Dockerfile`. Os passos abaixo são para desenvolver só a API; para subir a API e a página juntas, siga [Em desenvolvimento](../README.md#em-desenvolvimento-node-na-máquina) no README da raiz. Se a API do Compose estiver no ar, ela já ocupa a porta 3000, então pare-a (`docker compose stop api`) ou use outra `PORT`.
 
 Antes, suba o banco pelo Docker (veja o README da raiz) e crie o `.env` da API:
 
