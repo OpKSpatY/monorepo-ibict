@@ -1,6 +1,22 @@
-# catalogo-api
+<p align="center">
+  <img src="../.github/assets/logo.svg" width="96" height="96" alt="Logo do Catálogo de Recursos: um livro aberto com uma folha">
+</p>
 
-API REST do Catálogo de Recursos: recursos educacionais sobre sustentabilidade, com listagem filtrada e paginada, detalhe e busca por palavra-chave.
+<h1 align="center">catalogo-api</h1>
+
+<p align="center">
+  API REST do Catálogo de Recursos: recursos educacionais sobre sustentabilidade, com listagem filtrada e paginada, detalhe e busca por palavra-chave.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Node.js-22-1D6B40" alt="Node.js 22">
+  <img src="https://img.shields.io/badge/NestJS-12-1D6B40" alt="NestJS 12">
+  <img src="https://img.shields.io/badge/TypeScript-6-1D6B40" alt="TypeScript 6">
+  <img src="https://img.shields.io/badge/Prisma-7-1D6B40" alt="Prisma 7">
+  <img src="https://img.shields.io/badge/PostgreSQL-18-1D6B40" alt="PostgreSQL 18">
+  <img src="https://img.shields.io/badge/Vitest-testes-1D6B40" alt="Vitest">
+  <img src="https://img.shields.io/badge/OpenAPI-Swagger_UI-1D6B40" alt="OpenAPI com Swagger UI">
+</p>
 
 ## Stack
 

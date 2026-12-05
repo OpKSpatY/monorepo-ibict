@@ -1,6 +1,21 @@
-# catalogo-web
+<p align="center">
+  <img src="../.github/assets/logo.svg" width="96" height="96" alt="Logo do Catálogo de Recursos: um livro aberto com uma folha">
+</p>
 
-Página web acessível do catálogo de recursos educacionais sobre sustentabilidade. Consome a `catalogo-api` e segue a WCAG 2.2 nível AA.
+<h1 align="center">catalogo-web</h1>
+
+<p align="center">
+  Página web acessível do catálogo de recursos educacionais sobre sustentabilidade. Consome a <code>catalogo-api</code> e segue a WCAG 2.2 nível AA.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Angular-22-1D6B40" alt="Angular 22">
+  <img src="https://img.shields.io/badge/TypeScript-6-1D6B40" alt="TypeScript 6">
+  <img src="https://img.shields.io/badge/Tailwind_CSS-4-1D6B40" alt="Tailwind CSS 4">
+  <img src="https://img.shields.io/badge/Angular_CDK-a11y-1D6B40" alt="Angular CDK, módulo de acessibilidade">
+  <img src="https://img.shields.io/badge/Vitest-testes-1D6B40" alt="Vitest">
+  <img src="https://img.shields.io/badge/WCAG_2.2-AA-1D6B40" alt="WCAG 2.2 nível AA">
+</p>
 
 ## Stack
 
@@ -8,14 +23,14 @@ Angular 22, TypeScript, Tailwind CSS e Angular CDK (acessibilidade). Testes com 
 
 ## Como rodar
 
-Requisitos: Node.js 22.22.3 ou mais recente (veja o `.nvmrc` da raiz) e npm 11.
+**Para usar a página**, só com o Docker: rode `docker compose up -d` na raiz do monorepo e abra `http://localhost:8080`. A imagem já instala as dependências e faz o build; não precisa de Node nem de `npm ci`.
 
-1. Na raiz do monorepo, suba a API com `docker compose up -d` e instale as dependências com `npm ci`.
+**Para alterar o código da página**, com recarga automática a cada mudança. Requisitos: Node.js 22.22.3 ou mais recente (veja o `.nvmrc` da raiz) e npm 11.
+
+1. Na raiz do monorepo, suba só o banco e a API com `docker compose up -d api` e instale as dependências na máquina com `npm ci` (o servidor de desenvolvimento roda fora do Docker e precisa delas).
 2. Dentro de `catalogo-web`, rode `npm start` e abra `http://localhost:4200`.
 
 Em desenvolvimento, as chamadas a `/api` são encaminhadas para a API em `http://localhost:3000` (`proxy.conf.json`).
-
-Para ver a página como em produção, sem Node na máquina, rode `docker compose up -d` na raiz e abra `http://localhost:8080`.
 
 ## Scripts
 
