@@ -59,7 +59,7 @@ docker compose up -d api     # sobe o banco, aplica migrations e seed no catalog
 docker compose ps -a         # db e api como healthy; migracao como Exited (0)
 ```
 
-Para subir também a página, use `docker compose up -d`. Para parar: `docker compose stop api`. Outras formas de subir a imagem, como só com a Docker CLI, estão em [Rodar a versão de produção](../README.md#rodar-a-versão-de-produção) no README da raiz.
+Para subir também a página, use `docker compose up -d`. Para parar, use `docker compose down`: ele para e remove os containers que o Compose subiu (banco, API e, se estiver no ar, a página), mas os dados continuam no volume; só `docker compose down -v` apaga os dados. Para subir a imagem sem o Compose, só com a Docker CLI, veja [Sem o Compose](../README.md#sem-o-compose-só-a-docker-cli) no README da raiz.
 
 ## Rodar em desenvolvimento
 
