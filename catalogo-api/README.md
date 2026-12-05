@@ -63,7 +63,7 @@ Para subir também a página, use `docker compose up -d`. Para parar: `docker co
 
 ## Rodar em desenvolvimento
 
-Requisitos: Node.js e npm nas versões do README da raiz. Todos os comandos rodam na raiz do monorepo.
+Em desenvolvimento, a API lê e grava no banco `catalogo_desenvolvimento`, definido na `DATABASE_URL` do `catalogo-api/.env`; o `catalogo_producao` fica só para a versão de produção. Requisitos: Node.js e npm nas versões do README da raiz. Todos os comandos rodam na raiz do monorepo.
 
 **1. Configure as credenciais**, antes de subir o banco pela primeira vez:
 

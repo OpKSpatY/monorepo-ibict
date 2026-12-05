@@ -29,9 +29,9 @@ A página roda de duas formas, para objetivos diferentes. Escolha uma:
 | --- | --- | --- |
 | **Para quê** | Usar ou avaliar a página | Alterar o código da página |
 | **Onde roda** | Em container Docker, servida pelo nginx | Com Node na sua máquina (`ng serve`) |
-| **Precisa de** | Só Docker | Docker (para o banco e a API), Node.js e npm |
+| **Precisa de** | Só Docker | Docker (só para o banco), Node.js e npm |
 | **Instalar dependências (`npm ci`)** | Não: a imagem já instala e faz o build | Sim, na primeira vez |
-| **De onde vêm os dados** | API do Docker, banco `catalogo_producao` | API em `:3000`, do Docker ou com Node (veja abaixo) |
+| **Banco usado** | `catalogo_producao`, pela API do Docker | `catalogo_desenvolvimento`, pela API de desenvolvimento (Node) |
 | **Comando principal** | `docker compose up -d` | `npm start -w catalogo-web` |
 | **Endereço** | http://localhost:8080 | http://localhost:4200 |
 | **Mudança no código** | Só aparece depois de `docker compose up -d --build web` | Aparece na hora (recarga automática) |
@@ -53,12 +53,14 @@ Abra http://localhost:8080. A página chama a API pelo próprio nginx, em `/api`
 
 Requisitos: Node.js 22.22.3 ou mais recente (veja o `.nvmrc` da raiz) e npm 11. Todos os comandos rodam na raiz do monorepo.
 
-**1. Suba a API**, de um destes jeitos:
+A página em desenvolvimento mostra os dados do banco `catalogo_desenvolvimento`: ela chama a API de desenvolvimento, que roda com Node e lê esse banco pelo `catalogo-api/.env`.
 
-- Só a página vai mudar: use a API do Docker, com `docker compose up -d api` (sobe o banco, aplica migrations e seed e sobe a API).
-- A API também vai mudar: rode-a com Node, seguindo [Rodar em desenvolvimento](../README.md#rodar-em-desenvolvimento) no README da raiz.
+**1. Suba o banco e a API de desenvolvimento**, seguindo os passos 1 a 4 de [Rodar em desenvolvimento](../README.md#rodar-em-desenvolvimento) no README da raiz (credenciais, só o banco no Docker, `npm ci` com migrations e seed no `catalogo_desenvolvimento` e `npm run start:dev -w catalogo-api`).
 
-**2. Instale as dependências** (só na primeira vez, ou quando elas mudarem):
+> [!NOTE]
+> Se a API do Docker estiver no ar (`docker compose up -d` ou `docker compose up -d api`), a página em `:4200` também funciona, mas mostra os dados do `catalogo_producao`, porque é essa a API que responde na porta 3000.
+
+**2. Instale as dependências** (se ainda não rodou o `npm ci` no passo anterior):
 
 ```bash
 npm ci
