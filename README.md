@@ -67,8 +67,11 @@ O PostgreSQL não precisa ser instalado: ele roda no Docker, a partir da imagem 
 
 Só precisa do Docker. Na raiz do monorepo:
 
+> [!IMPORTANT]
+> Troque as credenciais do banco no `.env` **antes** do primeiro `docker compose up -d`. Na primeira subida, o PostgreSQL cria os bancos e os usuários com as senhas que estão no `.env` naquele momento; trocar o `.env` depois não muda essas senhas, e a API deixa de conectar. Se isso acontecer, rode `docker compose down -v` (apaga os dados) e suba de novo.
+
 ```bash
-cp .env.example .env    # troque as senhas (sem @ : / ? # nas senhas, porque elas entram na URL do banco)
+cp .env.example .env    # troque as senhas antes de subir (sem @ : / ? # nas senhas, porque elas entram na URL do banco)
 docker compose up -d    # sobe o banco, aplica migrations e seed no catalogo_producao e sobe a API e a página
 docker compose ps -a    # db, api e web como healthy; migracao como Exited (0)
 ```
@@ -117,7 +120,12 @@ Use `npm ci` para rodar o projeto: ele instala exatamente o que está no `packag
 
 ### Banco de dados (Docker)
 
-Antes da primeira execução, crie o `.env` e troque as senhas:
+O mesmo PostgreSQL guarda dois bancos, um para cada ambiente:
+
+- **`catalogo_producao`:** é o banco do `docker compose up -d`. A página (porta 8080), a API e o Swagger (porta 3000) do Compose leem dele, e o serviço `migracao` aplica nele as migrations e o seed a cada subida.
+- **`catalogo_desenvolvimento`:** é o banco de quem desenvolve. A API rodando com Node na máquina (`npm run start:dev`, configurada pelo `catalogo-api/.env`) e os testes e2e usam só ele (os testes e2e se recusam a rodar em outro banco). Pode ser apagado e recriado à vontade.
+
+Antes da primeira execução, crie o `.env` e troque as senhas. Faça isso antes do primeiro `docker compose up -d`: os bancos e os usuários são criados uma única vez, com as senhas do `.env` daquele momento.
 
 ```bash
 cp .env.example .env
