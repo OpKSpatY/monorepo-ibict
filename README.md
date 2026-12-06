@@ -40,6 +40,7 @@ monorepo-ibict/
 ├── catalogo-api/        # backend (NestJS); veja catalogo-api/README.md
 ├── catalogo-web/        # frontend (Angular); veja catalogo-web/README.md
 ├── docker/              # scripts de inicialização do PostgreSQL
+├── docs/design/         # telas do protótipo, testes de responsividade e MER; veja docs/design/README.md
 ├── docker-compose.yml   # serviços: banco, migração, API e página
 ├── .env.example         # variáveis do Compose, com valores fictícios
 ├── .github/             # workflows de CI e de acessibilidade, template de issue (GMUD) e logo
@@ -48,6 +49,18 @@ monorepo-ibict/
 ```
 
 O monorepo usa npm workspaces: toda pasta `catalogo-*` com `package.json` é um workspace.
+
+## Design
+
+Antes do código, a página foi desenhada num protótipo de média fidelidade, mobile-first, auditado contra a WCAG 2.2 nível AA: telas do celular e do desktop com todos os estados (vazio, erro, carregando e recurso inexistente), testes em cinco aparelhos de 320 a 440 px e nas larguras de desktop, texto em 200%, espaçamento de texto, a área administrativa planejada para o futuro e o modelo de dados.
+
+<p align="center">
+  <a href="docs/design/README.md"><img src="docs/design/mobile/01-lista-inicial-primeira-tela.png" height="380" alt="Protótipo da tela inicial no celular, com busca, filtros e o primeiro card de recurso"></a>
+  &nbsp;
+  <a href="docs/design/README.md"><img src="docs/design/desktop/d1-lista-inicial.png" height="380" alt="Protótipo da tela inicial no desktop, com a coluna de filtros e a grade de cards"></a>
+</p>
+
+Todas as telas, os testes e o resultado da auditoria estão em [`docs/design`](docs/design/README.md).
 
 ## Requisitos
 
@@ -224,6 +237,7 @@ O código está sob a licença [MIT](LICENSE). Os recursos educacionais listados
 
 | Alteração | Descrição | Data |
 | --- | --- | --- |
+| Design | Telas do protótipo (celular, desktop e área administrativa futura), testes de responsividade, auditoria WCAG 2.2 AA do protótipo e MER publicados em `docs/design` | 05/12/2026 |
 | Como executar | Produção e desenvolvimento em seções separadas, com tabela comparativa, na raiz, na API e na página; uso de cada banco, alerta para trocar as credenciais antes da primeira subida, logo e selos da stack nos READMEs dos projetos | 05/12/2026 |
 | Licença | Código aberto sob a licença MIT, com a ressalva de que os recursos catalogados seguem a licença de cada autor | 03/12/2026 |
 | Auditoria de acessibilidade | Auditoria WCAG 2.2 AA da página no navegador (Lighthouse, axe, teclado, reflow e espaçamento de texto); o chip de formato passa a se distinguir do de tema pela forma, não só pela cor | 03/12/2026 |
